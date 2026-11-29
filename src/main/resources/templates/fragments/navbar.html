@@ -13,15 +13,13 @@
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" th:href="@{/}">Trang chủ</a>
+                    <a class="nav-link" th:href="@{/}">Trang chủ</a>
                 </li>
-                
                 <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link" th:href="@{/admin/dashboard}">
                         <i class="bi bi-speedometer2 me-1"></i>Quản trị hệ thống
                     </a>
                 </li>
-
                 <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-gear me-1"></i>Quản lý danh mục
@@ -50,7 +48,6 @@
                         </li>
                     </ul>
                 </li>
-
                 <li class="nav-item" sec:authorize="hasRole('STUDENT')">
                     <a class="nav-link" th:href="@{/student/dashboard}">
                         <i class="bi bi-mortarboard me-1"></i>Góc sinh viên
@@ -58,18 +55,21 @@
                 </li>
                 <li class="nav-item" sec:authorize="hasRole('LECTURER')">
                     <a class="nav-link" th:href="@{/lecturer/dashboard}">
-                        <i class="bi bi-mortarboard me-1"></i>Khu vực giảng viên
+                        <i class="bi bi-speedometer2 me-1"></i>Khu vực giảng viên
+                    </a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('LECTURER')">
+                    <a class="nav-link" th:href="@{/lecturer/questions}">
+                        <i class="bi bi-question-circle me-1"></i>Ngân hàng câu hỏi
                     </a>
                 </li>
             </ul>
-
             <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
                 <li class="nav-item" sec:authorize="isAnonymous()">
                     <a class="nav-link" th:href="@{/login}">
                         <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
                     </a>
                 </li>
-
                 <li class="nav-item d-flex align-items-center gap-3" sec:authorize="isAuthenticated()">
                     <span class="text-light small">
                         <i class="bi bi-person-circle me-1"></i>
