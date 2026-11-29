@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(title='Ngân hàng câu hỏi', content=~{:: #question-list})}">
+<head>
+    <title>Ngân hàng câu hỏi</title>
+</head>
+<body>
+<div id="question-list">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Ngân hàng câu hỏi</h2>
+        <a th:href="@{/lecturer/questions/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Thêm câu hỏi
+        </a>
+    </div>
+
+    <!-- Thanh tìm kiếm & lọc theo môn học -->
+    <form th:action="@{/lecturer/questions}" method="get" class="card shadow-sm mb-3">
+        <div class="card-body py-2">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-5">
+                    <input type="text"
+                           name="search"
+                           th:value="${search}"
+                           class="form-control form-control-sm"
+                           placeholder="Tìm theo nội dung câu hỏi...">
+                </div>
+                <div class="col-md-4">
+                    <select name="subjectId" class="form-select form-select-sm">
+                        <option value="">-- Tất cả môn học --</option>
+                        <option th:each="sub : ${subjects}"
+                                th:value="${sub.subjectId}"
+                                th:text="${sub.subjectName}"
+                                th:selected="${subjectId != null && subjectId == sub.subjectId}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-sm btn-dark">
+                        <i class="bi bi-search"></i> Lọc / Tìm
+                    </button>
+                    <a th:if="${(search != null && !search.isBlank()) || subjectId != null}"
+                       th:href="@{/lecturer/questions}"
+                       class="btn btn-sm btn-outline-secondary">
+                        Đặt lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Bảng danh sách câu hỏi -->
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th style="width: 60px;">STT</th>
+                    <th>Nội dung câu hỏi</th>
+                    <th style="width: 220px;">Môn học</th>
+                    <th class="text-center" style="width: 170px;">Trạng thái</th>
+                    <th class="text-end" style="width: 160px;">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(questions)}">
+                    <td colspan="5" class="text-center text-muted py-4">
+                        Chưa có câu hỏi nào phù hợp trong hệ thống.
+                    </td>
+                </tr>
+
+                <tr th:each="q, iterStat : ${questions}">
+                    <td th:text="${startIndex + iterStat.count}">1</td>
+                    <td>
+                        <div class="text-truncate" style="max-width: 520px;"
+                             th:text="${q.content}"
+                             th:title="${q.content}">
+                            Nội dung câu hỏi
+                        </div>
+                    </td>
+                    <td th:text="${q.subjectName}">Lập trình Java</td>
+                    <td class="text-center">
+                        <span th:if="${q.hasAttempts}" class="badge bg-secondary">
+                            Đã có lượt thi
+                        </span>
+                        <span th:if="${q.inExam && !q.hasAttempts}" class="badge bg-warning text-dark">
+                            Đã dùng trong đề
+                        </span>
+                        <span th:if="${!q.inExam && !q.hasAttempts}" class="badge bg-success">
+                            Có thể chỉnh sửa
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <a th:if="${q.hasAttempts}"
+                           th:href="@{/lecturer/questions/{id}/edit(id=${q.questionId})}"
+                           class="btn btn-sm btn-outline-info">
+                            Xem
+                        </a>
+
+                        <a th:unless="${q.hasAttempts}"
+                           th:href="@{/lecturer/questions/{id}/edit(id=${q.questionId})}"
+                           class="btn btn-sm btn-outline-warning me-1">
+                            Sửa
+                        </a>
+
+                        <form th:unless="${q.inExam}"
+                              th:action="@{/lecturer/questions/{id}/delete(id=${q.questionId})}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa câu hỏi này không?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Phân trang -->
+        <div class="card-footer d-flex justify-content-between align-items-center" th:if="${questionPage.totalPages > 1}">
+            <small class="text-muted">
+                Trang <span th:text="${questionPage.number + 1}">1</span> / <span th:text="${questionPage.totalPages}">1</span>
+                (Tổng <span th:text="${questionPage.totalElements}">0</span> câu hỏi)
+            </small>
+            <nav aria-label="Question pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${questionPage.first} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/lecturer/questions(page=${questionPage.number - 1}, search=${search}, subjectId=${subjectId})}">
+                            Trước
+                        </a>
+                    </li>
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, questionPage.totalPages - 1)}"
+                        th:classappend="${i == questionPage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/lecturer/questions(page=${i}, search=${search}, subjectId=${subjectId})}"
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${questionPage.last} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/lecturer/questions(page=${questionPage.number + 1}, search=${search}, subjectId=${subjectId})}">
+                            Sau
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>
