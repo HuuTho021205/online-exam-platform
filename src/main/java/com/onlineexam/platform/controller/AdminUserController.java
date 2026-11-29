@@ -77,7 +77,7 @@ public class AdminUserController {
                 return LIST_REDIRECT;
             } catch (BusinessRuleException ex) {
                 log.warn("Create user rejected: {}", ex.getMessage());
-                model.addAttribute("errorMessage", ex.getErrorMessage());
+                bindingResult.reject("user.rule", ex.getErrorMessage());
             }
         }
         prepareForm(model, "Thêm người dùng", "/admin/users", false);
@@ -105,7 +105,7 @@ public class AdminUserController {
                 return LIST_REDIRECT;
             } catch (BusinessRuleException ex) {
                 log.warn("Update user rejected: {}", ex.getMessage());
-                model.addAttribute("errorMessage", ex.getErrorMessage());
+                bindingResult.reject("user.rule", ex.getErrorMessage());
             }
         }
         prepareForm(model, "Cập nhật người dùng", "/admin/users/" + id, true);
