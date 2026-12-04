@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 public class SubjectResponse {
     private Long subjectId;
     private String subjectName;
-    private int examCount;
+    private long examCount;
     private int questionCount;
     private int majorCount;
 }
