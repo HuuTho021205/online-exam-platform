@@ -5,6 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+import java.util.Set;
+
 public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> {
     @Query("""
             SELECT COUNT(ea) > 0
@@ -13,4 +16,11 @@ public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> 
             WHERE eq.question.questionId = :questionId
             """)
     boolean existsAttemptByQuestionId(@Param("questionId") Long questionId);
+    boolean existsByExam_ExamId(Long examId);
+    @Query("""
+    SELECT DISTINCT ea.exam.examId
+    FROM ExamAttempt ea
+    WHERE ea.exam.examId IN :examIds
+    """)
+    Set<Long> findAttemptedExamIds(@Param("examIds") List<Long> examIds);
 }

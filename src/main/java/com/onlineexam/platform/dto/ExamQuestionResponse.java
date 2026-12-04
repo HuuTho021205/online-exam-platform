@@ -1,0 +1,14 @@
+package com.onlineexam.platform.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class ExamQuestionResponse {
+    private Integer questionOrder;
+    private Long questionId;
+    private String content;
+}
