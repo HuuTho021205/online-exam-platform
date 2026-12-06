@@ -47,4 +47,6 @@ public class ExamRequest {
 
     @NotEmpty(message = "Vui lòng chọn ít nhất một lớp học!")
     private List<Long> classroomIds = new ArrayList<>();
+
+    private boolean hasAttempts = false;
 }

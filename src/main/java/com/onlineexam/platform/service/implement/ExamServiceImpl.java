@@ -1,6 +1,6 @@
 package com.onlineexam.platform.service.implement;
 
-import com.onlineexam.platform.dto.ExamRequest;
+import com.onlineexam.platform.dto.*;
 import com.onlineexam.platform.entity.Classroom;
 import com.onlineexam.platform.entity.Exam;
 import com.onlineexam.platform.entity.ExamQuestion;
@@ -9,24 +9,18 @@ import com.onlineexam.platform.entity.Subject;
 import com.onlineexam.platform.entity.User;
 import com.onlineexam.platform.exception.BusinessRuleException;
 import com.onlineexam.platform.exception.ResourceNotFoundException;
-import com.onlineexam.platform.repository.ClassroomRepository;
-import com.onlineexam.platform.repository.ExamQuestionRepository;
-import com.onlineexam.platform.repository.ExamRepository;
-import com.onlineexam.platform.repository.QuestionRepository;
-import com.onlineexam.platform.repository.SubjectRepository;
-import com.onlineexam.platform.repository.UserRepository;
+import com.onlineexam.platform.repository.*;
 import com.onlineexam.platform.service.ExamService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,10 +36,106 @@ public class ExamServiceImpl implements ExamService {
     private final QuestionRepository questionRepository;
     private final ExamQuestionRepository examQuestionRepository;
     private final Clock clock;
+    private final ExamAttemptRepository examAttemptRepository;
+
+    private record ValidatedExamInput(
+            String examName,
+            int requestedCount,
+            Subject subject,
+            List<Classroom> classrooms
+    ) {}
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ExamResponse> getAllExam(Pageable pageable, long lecturerId) {
+        Page<Exam> exams = examRepository.findByLecturerId(lecturerId, pageable);
+        List<Long> examIds = exams.stream().map(Exam::getExamId).toList();
+        if (examIds.isEmpty())
+            return Page.empty();
+        List<Object[]> classrooms = examRepository.findClassNamesByExamIds(examIds);
+        List<Object[]> questions = examQuestionRepository.countQuestionsByExamIds(examIds);
+        Set<Long> attemptedExamIds = examAttemptRepository.findAttemptedExamIds(examIds);
+        Map<Long, List<String>> classNamesByExamId = new HashMap<>();
+        for (Object[] row : classrooms) {
+            long examId = ((Number) row[0]).longValue();
+            String className = (String) row[1];
+            classNamesByExamId
+                    .computeIfAbsent(examId, k -> new ArrayList<>())
+                    .add(className);
+        }
+
+        Map<Long, Integer> questionCountByExamId = new HashMap<>();
+        for (Object[] row : questions) {
+            long examId = ((Number) row[0]).longValue();
+            long count = ((Number) row[1]).longValue();
+            questionCountByExamId.put(examId, (int) count);
+        }
+        LocalDateTime now = LocalDateTime.now(clock);
+        return exams.map(exam -> {
+            long id = exam.getExamId();
+            ExamResponse response = new ExamResponse();
+            response.setExamId(id);
+            response.setExamName(exam.getExamName());
+            response.setSubjectName(exam.getSubject().getSubjectName());
+            response.setStartTime(exam.getStartTime());
+            response.setEndTime(exam.getEndTime());
+            response.setDurationMinutes(exam.getDurationMinutes());
+            response.setClassroomNames(classNamesByExamId.getOrDefault(id, List.of()));
+            response.setQuestionCount(questionCountByExamId.getOrDefault(id, 0));
+            response.setStatus(ExamTimeStatus.resolve(exam.getStartTime(), exam.getEndTime(), now));
+            response.setHasAttempts(attemptedExamIds.contains(id));
+            return response;
+        });
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ExamDetailResponse getExamDetailById(Long examId, Long lecturerId) {
+        Exam exam = examRepository.findDetailById(examId,lecturerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Exam", "examId", examId));
+        List<ExamQuestion> examQuestions = examQuestionRepository.findByExamIdWithQuestion(exam.getExamId());
+        List<ExamQuestionResponse> questionResponses = examQuestions.stream()
+                .map(q -> new ExamQuestionResponse(
+                        q.getQuestionOrder(),
+                        q.getQuestion().getQuestionId(),
+                        q.getQuestion().getContent()
+                )).toList();
+        List<String> classroomNames = exam.getClasses().stream().map(Classroom::getClassName).toList();
+        LocalDateTime now = LocalDateTime.now(clock);
+        ExamDetailResponse examDetailResponse = new ExamDetailResponse();
+        examDetailResponse.setExamId(exam.getExamId());
+        examDetailResponse.setExamName(exam.getExamName());
+        examDetailResponse.setClassroomNames(classroomNames);
+        examDetailResponse.setSubjectName(exam.getSubject().getSubjectName());
+        examDetailResponse.setDurationMinutes(exam.getDurationMinutes());
+        examDetailResponse.setStartTime(exam.getStartTime());
+        examDetailResponse.setEndTime(exam.getEndTime());
+        examDetailResponse.setQuestionCount(questionResponses.size());
+        examDetailResponse.setStatus(ExamTimeStatus.resolve(exam.getStartTime(), exam.getEndTime(),now));
+        examDetailResponse.setHasAttempts(examAttemptRepository.existsByExam_ExamId(exam.getExamId()));
+        examDetailResponse.setQuestionOrders(questionResponses);
+        return examDetailResponse;
+    }
 
     @Override
     @Transactional
     public Long createExam(ExamRequest examRequest, Long lecturerId) {
+        ValidatedExamInput input = validateAndPrepareExamInput(examRequest);
+        User lecturer = userRepository.findById(lecturerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lecturer", "lecturerId", lecturerId));
+        Exam exam = new Exam();
+        exam.setExamName(input.examName);
+        exam.setLecturer(lecturer);
+        exam.setSubject(input.subject);
+        exam.setClasses(input.classrooms);
+        exam.setStartTime(examRequest.getStartTime());
+        exam.setEndTime(examRequest.getEndTime());
+        exam.setDurationMinutes(examRequest.getDurationMinutes());
+        Exam savedExam = examRepository.save(exam);
+       generateAndSaveExamQuestions(savedExam, input.subject().getSubjectId(), input.requestedCount());
+        return savedExam.getExamId();
+    }
+    private ValidatedExamInput validateAndPrepareExamInput(ExamRequest examRequest) {
         String examName = examRequest.getExamName() == null ? "" : examRequest.getExamName().trim();
         if (examName.isEmpty()) {
             throw new BusinessRuleException("Exam name is required", "Tên kỳ thi không được để trống");
@@ -54,17 +144,17 @@ public class ExamServiceImpl implements ExamService {
             throw new BusinessRuleException("Exam name is too long: " + examName.length(),
                     "Tên kỳ thi không được vượt quá " + MAX_EXAM_NAME_LENGTH + " ký tự");
         }
+
         Integer requestedCount = examRequest.getQuestionCount();
         if (requestedCount == null || requestedCount < 1) {
             throw new BusinessRuleException("Question count must be at least 1",
                     "Số lượng câu hỏi phải từ 1 trở lên");
         }
         validateExamSchedule(examRequest.getStartTime(), examRequest.getEndTime(), examRequest.getDurationMinutes());
-        User lecturer = userRepository.findById(lecturerId)
-                .orElseThrow(() -> new ResourceNotFoundException("Lecturer", "lecturerId", lecturerId));
         Subject subject = subjectRepository.findById(examRequest.getSubjectId())
                 .orElseThrow(() -> new ResourceNotFoundException("Subject", "subjectId", examRequest.getSubjectId()));
         List<Classroom> classrooms = validateAndGetClassrooms(examRequest.getClassroomIds());
+
         long availableCount = questionRepository.countBySubject_SubjectId(subject.getSubjectId());
         if (availableCount == 0) {
             throw new BusinessRuleException("Subject has no question: subjectId=" + subject.getSubjectId(),
@@ -75,16 +165,11 @@ public class ExamServiceImpl implements ExamService {
                     "Not enough questions: available=" + availableCount + ", requested=" + requestedCount,
                     "Môn học chỉ có " + availableCount + " câu hỏi, không đủ để tạo đề " + requestedCount + " câu");
         }
-        Exam exam = new Exam();
-        exam.setExamName(examName);
-        exam.setLecturer(lecturer);
-        exam.setSubject(subject);
-        exam.setClasses(classrooms);
-        exam.setStartTime(examRequest.getStartTime());
-        exam.setEndTime(examRequest.getEndTime());
-        exam.setDurationMinutes(examRequest.getDurationMinutes());
-        Exam savedExam = examRepository.save(exam);
-        List<Question> selected = questionRepository.randomQuestion(requestedCount, subject.getSubjectId());
+        return new ValidatedExamInput(examName, requestedCount, subject, classrooms);
+    }
+
+    private void generateAndSaveExamQuestions(Exam exam, Long subjectId, int requestedCount) {
+        List<Question> selected = questionRepository.randomQuestion(requestedCount, subjectId);
         if (selected.size() != requestedCount) {
             throw new BusinessRuleException(
                     "Random question size mismatch: expected=" + requestedCount + ", actual=" + selected.size(),
@@ -93,29 +178,75 @@ public class ExamServiceImpl implements ExamService {
         List<ExamQuestion> examQuestions = new ArrayList<>(selected.size());
         for (int i = 0; i < selected.size(); i++) {
             ExamQuestion examQuestion = new ExamQuestion();
-            examQuestion.setExam(savedExam);
+            examQuestion.setExam(exam);
             examQuestion.setQuestion(selected.get(i));
             examQuestion.setQuestionOrder(i + 1);
             examQuestions.add(examQuestion);
         }
         examQuestionRepository.saveAll(examQuestions);
-        return savedExam.getExamId();
     }
-
     @Override
+    @Transactional
     public void updateExam(Long examId, ExamRequest examRequest, Long lecturerId) {
-        // TODO task 6.3
+        Exam exam = examRepository.findByExamIdAndLecturer_UserId(examId, lecturerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Exam", "examId", examId));
+        if (examAttemptRepository.existsByExam_ExamId(examId)) {
+            throw new BusinessRuleException(
+                    "Exam already has attempts: examId=" + examId,
+                    "Kỳ thi đã có lượt làm bài của sinh viên, không thể chỉnh sửa");
+        }
+        ValidatedExamInput input = validateAndPrepareExamInput(examRequest);
+        long currentQuestionCount = examQuestionRepository.countByExam_ExamId(examId);
+        boolean subjectChanged = !input.subject().getSubjectId().equals(exam.getSubject().getSubjectId());
+        boolean countChanged = input.requestedCount() != currentQuestionCount;
+        boolean needRegenerate = subjectChanged || countChanged;
+        exam.setExamName(input.examName());
+        exam.setSubject(input.subject());
+        exam.setStartTime(examRequest.getStartTime());
+        exam.setEndTime(examRequest.getEndTime());
+        exam.setDurationMinutes(examRequest.getDurationMinutes());
+        if (exam.getClasses() == null) {
+            exam.setClasses(new ArrayList<>(input.classrooms()));
+        } else {
+            exam.getClasses().clear();
+            exam.getClasses().addAll(input.classrooms());
+        }
+        if (needRegenerate) {
+            examQuestionRepository.deleteByExam_ExamId(examId);
+            examQuestionRepository.flush();
+            generateAndSaveExamQuestions(exam, input.subject().getSubjectId(), input.requestedCount());
+        }
     }
 
     @Override
+    @Transactional
     public void deleteExam(Long examId, Long lecturerId) {
-        // TODO task 6.3
+        Exam exam = examRepository.findByExamIdAndLecturer_UserId(examId, lecturerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Exam", "examId", examId));
+        if (examAttemptRepository.existsByExam_ExamId(examId)){
+            throw new BusinessRuleException("Exam already has attempts: examId=" + examId,
+                    "Kỳ thi đã có lượt làm bài của sinh viên, không thể xóa");
+        }
+        examRepository.delete(exam);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ExamRequest getExamById(Long examId, Long lecturerId) {
-        // TODO task 6.3
-        return null;
+        Exam exam = examRepository.findDetailById(examId, lecturerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Exam", "examId", examId));
+        List<Long> classroomIds = exam.getClasses().stream()
+                .map(Classroom::getClassroomId).toList();
+        ExamRequest examRequest = new ExamRequest();
+        examRequest.setExamName(exam.getExamName());
+        examRequest.setClassroomIds(classroomIds);
+        examRequest.setSubjectId(exam.getSubject().getSubjectId());
+        examRequest.setDurationMinutes(exam.getDurationMinutes());
+        examRequest.setStartTime(exam.getStartTime());
+        examRequest.setEndTime(exam.getEndTime());
+        examRequest.setQuestionCount(examQuestionRepository.countByExam_ExamId(examId));
+        examRequest.setHasAttempts(examAttemptRepository.existsByExam_ExamId(examId));
+        return examRequest;
     }
 
     private List<Classroom> validateAndGetClassrooms(List<Long> rawClassroomIds) {

@@ -68,4 +68,6 @@ public interface ExamRepository extends JpaRepository<Exam, Long> {
             @Param("classroomId") Long classroomId,
             @Param("now") LocalDateTime now);
     boolean existsByExamIdAndLecturer_UserId(Long examId, Long lecturerId);
+
+    Optional<Exam> findByExamIdAndLecturer_UserId(Long examId, Long lecturerUserId);
 }
