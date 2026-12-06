@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(title='Quản lý kỳ thi', content=~{:: #exam-list})}">
+<head>
+    <title>Quản lý kỳ thi</title>
+</head>
+<body>
+<div id="exam-list">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Quản lý kỳ thi</h2>
+        <a th:href="@{/lecturer/exams/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Tạo kỳ thi
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th style="width: 55px;">STT</th>
+                    <th>Tên kỳ thi</th>
+                    <th>Môn học</th>
+                    <th>Lớp áp dụng</th>
+                    <th>Thời gian mở đề</th>
+                    <th class="text-center" style="width: 110px;">Thời lượng</th>
+                    <th class="text-center" style="width: 85px;">Số câu</th>
+                    <th class="text-center" style="width: 125px;">Trạng thái</th>
+                    <th class="text-end" style="width: 210px;">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(exams)}">
+                    <td colspan="9" class="text-center text-muted py-4">
+                        Bạn chưa tạo kỳ thi nào.
+                    </td>
+                </tr>
+
+                <tr th:each="exam, iterStat : ${exams}">
+                    <td th:text="${startIndex + iterStat.count}">1</td>
+                    <td>
+                        <a th:href="@{/lecturer/exams/{id}(id=${exam.examId})}"
+                           class="fw-semibold text-decoration-none"
+                           th:text="${exam.examName}">
+                            Kiểm tra giữa kỳ
+                        </a>
+                        <div th:if="${exam.hasAttempts}" class="small text-muted">
+                            <i class="bi bi-people-fill"></i> Đã có sinh viên làm bài
+                        </div>
+                    </td>
+                    <td th:text="${exam.subjectName}">Lập trình Java</td>
+                    <td>
+                        <span th:each="cls : ${exam.classroomNames}"
+                              class="badge bg-light text-dark border me-1 mb-1"
+                              th:text="${cls}">
+                            CNTT-K46A
+                        </span>
+                    </td>
+                    <td class="small">
+                        <div>
+                            <span class="text-muted">Mở:</span>
+                            <span th:text="${#temporals.format(exam.startTime, 'dd/MM/yyyy HH:mm')}">06/12/2026 08:00</span>
+                        </div>
+                        <div>
+                            <span class="text-muted">Đóng:</span>
+                            <span th:text="${#temporals.format(exam.endTime, 'dd/MM/yyyy HH:mm')}">06/12/2026 10:00</span>
+                        </div>
+                    </td>
+                    <td class="text-center" th:text="${exam.durationMinutes + ' phút'}">45 phút</td>
+                    <td class="text-center" th:text="${exam.questionCount}">30</td>
+                    <td class="text-center">
+                        <span th:if="${exam.status.name() == 'UP_COMING'}" class="badge bg-info text-dark">
+                            Sắp diễn ra
+                        </span>
+                        <span th:if="${exam.status.name() == 'ON_GOING'}" class="badge bg-success">
+                            Đang diễn ra
+                        </span>
+                        <span th:if="${exam.status.name() == 'ENDED'}" class="badge bg-secondary">
+                            Đã kết thúc
+                        </span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/lecturer/exams/{id}(id=${exam.examId})}"
+                           class="btn btn-sm btn-outline-primary me-1">
+                            Chi tiết
+                        </a>
+
+                        <a th:if="${exam.hasAttempts}"
+                           th:href="@{/lecturer/exams/{id}/edit(id=${exam.examId})}"
+                           class="btn btn-sm btn-outline-secondary">
+                            Xem cấu hình
+                        </a>
+
+                        <a th:unless="${exam.hasAttempts}"
+                           th:href="@{/lecturer/exams/{id}/edit(id=${exam.examId})}"
+                           class="btn btn-sm btn-outline-warning me-1">
+                            Sửa
+                        </a>
+
+                        <form th:unless="${exam.hasAttempts}"
+                              th:action="@{/lecturer/exams/{id}/delete(id=${exam.examId})}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Bạn có chắc chắn muốn xóa kỳ thi này không?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center" th:if="${examPage.totalPages > 1}">
+            <small class="text-muted">
+                Trang <span th:text="${examPage.number + 1}">1</span> / <span th:text="${examPage.totalPages}">1</span>
+                (Tổng <span th:text="${examPage.totalElements}">0</span> kỳ thi)
+            </small>
+            <nav aria-label="Exam pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${examPage.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/lecturer/exams(page=${examPage.number - 1})}">Trước</a>
+                    </li>
+                    <li class="page-item"
+                        th:each="i : ${#numbers.sequence(0, examPage.totalPages - 1)}"
+                        th:classappend="${i == examPage.number} ? 'active'">
+                        <a class="page-link"
+                           th:href="@{/lecturer/exams(page=${i})}"
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${examPage.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/lecturer/exams(page=${examPage.number + 1})}">Sau</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>

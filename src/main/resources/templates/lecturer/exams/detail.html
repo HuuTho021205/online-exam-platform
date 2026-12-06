@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(title=${exam.examName}, content=~{:: #exam-detail})}">
+<head>
+    <title th:text="${exam.examName}">Chi tiết kỳ thi</title>
+</head>
+<body>
+<div id="exam-detail" class="mx-auto" style="max-width: 920px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-1" th:text="${exam.examName}">Tên kỳ thi</h2>
+            <span th:if="${exam.status.name() == 'UP_COMING'}" class="badge bg-info text-dark">Sắp diễn ra</span>
+            <span th:if="${exam.status.name() == 'ON_GOING'}" class="badge bg-success">Đang diễn ra</span>
+            <span th:if="${exam.status.name() == 'ENDED'}" class="badge bg-secondary">Đã kết thúc</span>
+            <span th:if="${exam.hasAttempts}" class="badge bg-warning text-dark ms-1">Đã có sinh viên làm bài</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:unless="${exam.hasAttempts}"
+               th:href="@{/lecturer/exams/{id}/edit(id=${exam.examId})}"
+               class="btn btn-warning btn-sm">
+                Chỉnh sửa
+            </a>
+            <form th:unless="${exam.hasAttempts}"
+                  th:action="@{/lecturer/exams/{id}/delete(id=${exam.examId})}"
+                  method="post"
+                  class="d-inline"
+                  onsubmit="return confirm('Bạn có chắc chắn muốn xóa kỳ thi này không?');">
+                <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+            </form>
+            <a th:href="@{/lecturer/exams}" class="btn btn-outline-secondary btn-sm">
+                Quay lại
+            </a>
+        </div>
+    </div>
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light fw-semibold">
+            Thông tin chung
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="text-muted small">Môn học</div>
+                    <div class="fw-semibold" th:text="${exam.subjectName}">Lập trình Java</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">Số lượng câu hỏi</div>
+                    <div class="fw-semibold" th:text="${exam.questionCount + ' câu'}">30 câu</div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-muted small">Thời lượng làm bài</div>
+                    <div class="fw-semibold" th:text="${exam.durationMinutes + ' phút'}">45 phút</div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">Thời gian bắt đầu</div>
+                    <div class="fw-semibold"
+                         th:text="${#temporals.format(exam.startTime, 'dd/MM/yyyy HH:mm')}">
+                        06/12/2026 08:00
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="text-muted small">Thời gian kết thúc</div>
+                    <div class="fw-semibold"
+                         th:text="${#temporals.format(exam.endTime, 'dd/MM/yyyy HH:mm')}">
+                        06/12/2026 10:00
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="text-muted small mb-1">Các lớp tham gia</div>
+                    <div>
+                        <span th:each="cls : ${exam.classroomNames}"
+                              class="badge bg-primary-subtle text-primary-emphasis border me-1 mb-1"
+                              th:text="${cls}">
+                            CNTT-K46A
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-header bg-light fw-semibold d-flex justify-content-between align-items-center">
+            <span>Danh sách câu hỏi trong đề</span>
+            <span class="badge bg-secondary" th:text="${#lists.size(exam.questionOrders) + ' câu'}">30 câu</span>
+        </div>
+        <div class="list-group list-group-flush">
+            <div class="list-group-item text-center text-muted py-4"
+                 th:if="${#lists.isEmpty(exam.questionOrders)}">
+                Đề thi chưa có câu hỏi nào.
+            </div>
+
+            <div class="list-group-item py-3" th:each="q : ${exam.questionOrders}">
+                <div class="d-flex align-items-start gap-2">
+                    <span class="badge bg-dark mt-1" th:text="${'Câu ' + q.questionOrder}">Câu 1</span>
+                    <div class="flex-grow-1" style="white-space: pre-line;" th:text="${q.content}">
+                        Nội dung câu hỏi
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
