@@ -1,66 +1,187 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout(title = 'Trang chủ', content =~{:: #home} )}">
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(title = 'Trang chủ', content =~{:: #home})}">
+<body>
 <div id="home">
-
-    <section class="p-5 mb-5 bg-white rounded-3 shadow-sm text-center">
-        <div class="py-3">
-            <h1 class="display-5 fw-bold text-primary mb-3">
-                Hệ thống Thi trắc nghiệm Trực tuyến
-            </h1>
-            <p class="col-md-8 mx-auto fs-5 text-muted mb-4">
-                Nền tảng tổ chức thi trắc nghiệm trực tuyến hiện đại, hỗ trợ tạo đề nhanh chóng và chấm điểm tự động chính xác ngay sau khi nộp bài.
-            </p>
-            <a th:href="@{/}" class="btn btn-primary btn-lg px-4">
-                Bắt đầu ngay <i class="bi bi-arrow-right ms-1"></i>
-            </a>
+    <section class="home-hero">
+        <div class="home-hero-grid">
+            <div>
+                <span class="hero-eyebrow">
+                    <i class="bi bi-stars" aria-hidden="true"></i>Nền tảng thi trực tuyến
+                </span>
+                <h1 class="hero-title">
+                    Hệ thống thi trắc nghiệm <span class="accent">trực tuyến</span>
+                </h1>
+                <p class="hero-lead">
+                    Tạo kỳ thi, quản lý câu hỏi và tham gia làm bài trên cùng một nền tảng gọn gàng,
+                    dễ theo dõi và phù hợp với cả giảng viên lẫn sinh viên.
+                </p>
+                <div class="hero-actions">
+                    <div sec:authorize="isAnonymous()">
+                        <a th:href="@{/login}" class="btn btn-primary btn-lg">
+                            Đăng nhập để bắt đầu <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                    <div sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/admin/dashboard}" class="btn btn-primary btn-lg">
+                            Mở trang quản trị <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                    <div sec:authorize="hasRole('LECTURER')">
+                        <a th:href="@{/lecturer/dashboard}" class="btn btn-primary btn-lg">
+                            Mở khu vực giảng viên <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                    <div sec:authorize="hasRole('STUDENT')">
+                        <a th:href="@{/student/exams}" class="btn btn-primary btn-lg">
+                            Xem kỳ thi của tôi <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </div>
+                <ul class="hero-points">
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Đề thi ngẫu nhiên theo kỳ thi</li>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Đồng hồ làm bài rõ ràng</li>
+                    <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Kết quả minh bạch sau khi nộp</li>
+                </ul>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+                <span class="hero-float-badge">
+                    <i class="bi bi-shield-check"></i>Làm bài an toàn, đúng giờ
+                </span>
+                <div class="exam-preview">
+                    <div class="exam-preview-top">
+                        <span class="preview-label">Phòng thi trắc nghiệm</span>
+                        <span class="timer-pill"><i class="bi bi-clock"></i>24:35</span>
+                    </div>
+                    <div class="exam-preview-progress"><span></span></div>
+                    <p class="exam-preview-question">Câu 4. Phương án nào mô tả đúng nhất về tính đóng gói trong lập trình hướng đối tượng?</p>
+                    <div class="exam-preview-options">
+                        <div class="preview-option">
+                            <span class="letter">A</span>
+                            <span>Che giấu dữ liệu bên trong đối tượng</span>
+                        </div>
+                        <div class="preview-option is-selected">
+                            <span class="letter">B</span>
+                            <span>Đóng gói dữ liệu và hành vi trong cùng một lớp</span>
+                        </div>
+                        <div class="preview-option">
+                            <span class="letter">C</span>
+                            <span>Cho phép một lớp kế thừa nhiều lớp khác</span>
+                        </div>
+                    </div>
+                    <div class="exam-preview-footer">
+                        <span>Đã trả lời 4/10 câu</span>
+                        <span class="preview-dots">
+                            <span class="is-done"></span>
+                            <span class="is-done"></span>
+                            <span class="is-done"></span>
+                            <span class="is-done"></span>
+                            <span class="is-current"></span>
+                            <span></span>
+                            <span></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <section>
+    <section class="roles-section" aria-labelledby="roles-heading">
+        <div class="section-heading">
+            <h2 id="roles-heading">Một nền tảng, nhiều vai trò</h2>
+            <p>Các công cụ được sắp xếp phù hợp với từng người dùng.</p>
+        </div>
         <div class="row g-4">
             <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="text-danger fs-1 mb-3">
-                            <i class="bi bi-shield-lock-fill"></i>
+                <article class="role-card h-100">
+                    <div class="role-card-head">
+                        <span class="role-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+                        <div>
+                            <h3>Quản trị viên</h3>
+                            <p class="role-subtitle">Quản trị hệ thống</p>
                         </div>
-                        <h5 class="card-title fw-bold">Quản trị viên (Admin)</h5>
-                        <p class="card-text text-muted mt-3">
-                            Quản lý toàn bộ tài khoản người dùng, lớp, ngành và môn học trên toàn hệ thống.
-                        </p>
                     </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="text-success fs-1 mb-3">
-                            <i class="bi bi-person-workspace"></i>
-                        </div>
-                        <h5 class="card-title fw-bold">Giảng viên</h5>
-                        <p class="card-text text-muted mt-3">
-                            Xây dựng ngân hàng câu hỏi, tạo kỳ thi với đề ngẫu nhiên và xem thống kê điểm số của sinh viên.
-                        </p>
-                    </div>
-                </div>
+                    <p class="role-desc">
+                        Quản lý toàn bộ tài khoản người dùng, lớp, ngành và môn học trên hệ thống.
+                    </p>
+                    <ul class="role-features">
+                        <li><i class="bi bi-check2" aria-hidden="true"></i>Quản lý người dùng và phân quyền</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i>Sắp xếp ngành, lớp và môn học</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i>Theo dõi dữ liệu toàn hệ thống</li>
+                    </ul>
+                </article>
             </div>
             <div class="col-md-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body text-center p-4">
-                        <div class="text-primary fs-1 mb-3">
-                            <i class="bi bi-pencil-square"></i>
+                <article class="role-card is-lecturer h-100">
+                    <div class="role-card-head">
+                        <span class="role-icon" aria-hidden="true"><i class="bi bi-person-workspace"></i></span>
+                        <div>
+                            <h3>Giảng viên</h3>
+                            <p class="role-subtitle">Soạn đề và tổ chức thi</p>
                         </div>
-                        <h5 class="card-title fw-bold">Sinh viên</h5>
-                        <p class="card-text text-muted mt-3">
-                            Tham gia làm bài thi trực tuyến đúng lịch quy định, xem điểm số tức thì sau khi nộp bài và tra cứu lịch sử kết quả học tập.
-                        </p>
                     </div>
+                    <p class="role-desc">
+                        Xây dựng ngân hàng câu hỏi, tạo kỳ thi với đề ngẫu nhiên và theo dõi trạng thái các kỳ thi.
+                    </p>
+                    <ul class="role-features">
+                        <li><i class="bi bi-check2" aria-hidden="true"></i>Soạn câu hỏi theo môn học</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i>Tạo kỳ thi và giao cho lớp</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i>Quản lý lịch mở đề và thời lượng</li>
+                    </ul>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="role-card h-100">
+                    <div class="role-card-head">
+                        <span class="role-icon" aria-hidden="true"><i class="bi bi-pencil-square"></i></span>
+                        <div>
+                            <h3>Sinh viên</h3>
+                            <p class="role-subtitle">Làm bài đúng lịch</p>
+                        </div>
+                    </div>
+                    <p class="role-desc">
+                        Tham gia làm bài trực tuyến đúng khung giờ quy định và theo dõi tình trạng bài làm của mình.
+                    </p>
+                    <ul class="role-features">
+                        <li><i class="bi bi-check2" aria-hidden="true"></i>Xem lịch thi của lớp</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i>Vào phòng thi khi kỳ thi đang mở</li>
+                        <li><i class="bi bi-check2" aria-hidden="true"></i>Theo dõi trạng thái đã làm bài</li>
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-flow" aria-labelledby="flow-heading">
+        <div class="section-heading">
+            <h2 id="flow-heading">Quy trình rõ ràng, dễ theo dõi</h2>
+            <p>Chuẩn bị đề thi một lần, sinh viên vào làm bài đúng thời gian đã cấu hình.</p>
+        </div>
+        <div class="flow-grid">
+            <div class="flow-step">
+                <span class="flow-number">1</span>
+                <div>
+                    <h3>Chuẩn bị nội dung</h3>
+                    <p>Giảng viên soạn câu hỏi theo môn học và tạo kỳ thi với số lượng câu, thời lượng mong muốn.</p>
                 </div>
             </div>
-
+            <div class="flow-step">
+                <span class="flow-number">2</span>
+                <div>
+                    <h3>Giao kỳ thi cho lớp</h3>
+                    <p>Chọn khung giờ mở đề và các lớp tham gia. Sinh viên thấy kỳ thi trong danh sách của mình.</p>
+                </div>
+            </div>
+            <div class="flow-step">
+                <span class="flow-number">3</span>
+                <div>
+                    <h3>Làm bài và nộp bài</h3>
+                    <p>Sinh viên vào thi trong thời gian mở đề, làm bài trên giao diện tập trung và nộp bài đúng hạn.</p>
+                </div>
+            </div>
         </div>
     </section>
 </div>
+</body>
 </html>
