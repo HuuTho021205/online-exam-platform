@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="scripts">
+    <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-labelledby="confirmActionTitle"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="confirmActionTitle">Xác nhận thao tác</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body" id="confirmActionMessage"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger" id="confirmActionSubmit">Xác nhận</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentPath = window.location.pathname.replace(/\/$/, '') || '/';
+            document.querySelectorAll('.app-navbar a[href]').forEach(function (link) {
+                if (link.getAttribute('href') === '#') {
+                    return;
+                }
+                const linkPath = new URL(link.href, window.location.origin).pathname.replace(/\/$/, '') || '/';
+                const isCurrent = currentPath === linkPath || (linkPath !== '/' && currentPath.startsWith(linkPath + '/'));
+                if (isCurrent) {
+                    link.classList.add('active');
+                    link.setAttribute('aria-current', 'page');
+                    const dropdown = link.closest('.dropdown');
+                    if (dropdown) {
+                        dropdown.querySelector('.dropdown-toggle').classList.add('active');
+                    }
+                }
+            });
+
+            document.querySelectorAll('[data-toggle-password]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const input = document.getElementById(button.getAttribute('aria-controls'));
+                    if (!input) {
+                        return;
+                    }
+                    const showPassword = input.type === 'password';
+                    input.type = showPassword ? 'text' : 'password';
+                    button.textContent = showPassword ? 'Ẩn' : 'Hiện';
+                    button.setAttribute('aria-label', showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+                });
+            });
+
+            let pendingForm = null;
+            const modalElement = document.getElementById('confirmActionModal');
+            const confirmationModal = window.bootstrap && modalElement
+                ? window.bootstrap.Modal.getOrCreateInstance(modalElement)
+                : null;
+
+            document.addEventListener('submit', function (event) {
+                const form = event.target.closest('form[data-confirm]');
+                if (!form) {
+                    return;
+                }
+                if (form.dataset.confirmed === 'true') {
+                    delete form.dataset.confirmed;
+                    return;
+                }
+                if (!confirmationModal) {
+                    if (!window.confirm(form.dataset.confirm)) {
+                        event.preventDefault();
+                    }
+                    return;
+                }
+
+                event.preventDefault();
+                pendingForm = form;
+                document.getElementById('confirmActionMessage').textContent = form.dataset.confirm;
+                confirmationModal.show();
+            });
+
+            document.getElementById('confirmActionSubmit').addEventListener('click', function () {
+                if (!pendingForm) {
+                    return;
+                }
+                const form = pendingForm;
+                pendingForm = null;
+                form.dataset.confirmed = 'true';
+                confirmationModal.hide();
+                if (form.requestSubmit) {
+                    form.requestSubmit();
+                } else {
+                    form.submit();
+                }
+            });
+
+            modalElement.addEventListener('hidden.bs.modal', function () {
+                pendingForm = null;
+            });
+        });
+    </script>
+</th:block>
+</body>
+</html>

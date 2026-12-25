@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(title='Kỳ thi của tôi', content=~{:: #student-exam-list})}">
+<head>
+    <title>Kỳ thi của tôi</title>
+</head>
+<body>
+<div id="student-exam-list">
+    <div class="page-heading">
+        <div>
+            <span class="page-kicker">
+                <i class="bi bi-journal-check" aria-hidden="true"></i>Lịch thi cá nhân
+            </span>
+            <h1 th:if="${classroomName != null}" class="page-title"
+                th:text="|Kỳ thi của lớp ${classroomName}|">Kỳ thi của lớp</h1>
+            <h1 th:if="${classroomName == null}" class="page-title">Kỳ thi của tôi</h1>
+            <p class="page-description mb-0">
+                Theo dõi lịch thi, thời lượng và tình trạng bài làm của bạn.
+            </p>
+        </div>
+    </div>
+
+    <div th:if="${classroomName == null}" class="empty-state">
+        <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+        <h2 class="empty-state-title">Bạn chưa được xếp vào lớp nào</h2>
+        <p>
+            Vui lòng liên hệ quản trị viên hoặc phòng đào tạo để được xếp lớp trước khi tham gia kỳ thi.
+        </p>
+    </div>
+
+    <div th:if="${classroomName != null and #lists.isEmpty(exams)}" class="empty-state">
+        <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-calendar2-x"></i></span>
+        <h2 class="empty-state-title">Lớp của bạn chưa có kỳ thi nào</h2>
+        <p>
+            Khi giảng viên giao kỳ thi cho lớp, lịch thi và trạng thái bài làm sẽ xuất hiện tại đây.
+        </p>
+    </div>
+
+    <div th:if="${classroomName != null and !#lists.isEmpty(exams)}"
+         th:with="ongoingExams=${exams.?[status.name() == 'ON_GOING']},
+                  upcomingExams=${exams.?[status.name() == 'UP_COMING']},
+                  endedExams=${exams.?[status.name() == 'ENDED']},
+                  submittedExams=${exams.?[attemptStatus != null and attemptStatus.name() == 'SUBMITTED']},
+                  enterableExams=${exams.?[canEnter()]}">
+
+        <div class="row g-3 exam-stats">
+            <div class="col-6 col-xl-3">
+                <div class="stat-card">
+                    <span class="stat-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
+                    <div>
+                        <div class="stat-label">Tổng kỳ thi</div>
+                        <div class="stat-value" th:text="${#lists.size(exams)}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card">
+                    <span class="stat-icon is-success" aria-hidden="true"><i class="bi bi-broadcast"></i></span>
+                    <div>
+                        <div class="stat-label">Đang mở</div>
+                        <div class="stat-value" th:text="${#lists.size(ongoingExams)}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card">
+                    <span class="stat-icon is-amber" aria-hidden="true"><i class="bi bi-pencil-square"></i></span>
+                    <div>
+                        <div class="stat-label">Có thể vào thi</div>
+                        <div class="stat-value" th:text="${#lists.size(enterableExams)}">0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="stat-card">
+                    <span class="stat-icon is-neutral" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
+                    <div>
+                        <div class="stat-label">Đã nộp bài</div>
+                        <div class="stat-value" th:text="${#lists.size(submittedExams)}">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card exam-table-card">
+            <div class="exam-table-toolbar">
+                <div>
+                    <h2>Danh sách kỳ thi</h2>
+                    <p>Ưu tiên các kỳ thi đang mở để không bỏ lỡ thời gian làm bài.</p>
+                </div>
+                <div class="exam-filter d-flex flex-wrap gap-2" role="group" aria-label="Lọc kỳ thi theo trạng thái">
+                    <button type="button" class="btn is-active" data-exam-filter="ALL" aria-pressed="true">
+                        Tất cả <span class="filter-count" th:text="${#lists.size(exams)}">0</span>
+                    </button>
+                    <button type="button" class="btn" data-exam-filter="ON_GOING" aria-pressed="false">
+                        Đang mở <span class="filter-count" th:text="${#lists.size(ongoingExams)}">0</span>
+                    </button>
+                    <button type="button" class="btn" data-exam-filter="UP_COMING" aria-pressed="false">
+                        Chưa mở <span class="filter-count" th:text="${#lists.size(upcomingExams)}">0</span>
+                    </button>
+                    <button type="button" class="btn" data-exam-filter="ENDED" aria-pressed="false">
+                        Đã kết thúc <span class="filter-count" th:text="${#lists.size(endedExams)}">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-responsive exam-table-responsive">
+                <table class="table table-hover align-middle mb-0 exam-table table-card-responsive">
+                    <thead>
+                    <tr>
+                        <th scope="col" style="width: 58px;">STT</th>
+                        <th scope="col">Tên kỳ thi</th>
+                        <th scope="col">Môn học</th>
+                        <th scope="col">Thời gian thi</th>
+                        <th scope="col" class="text-center" style="width: 112px;">Thời lượng</th>
+                        <th scope="col" class="text-center" style="width: 128px;">Trạng thái</th>
+                        <th scope="col" class="text-center" style="width: 148px;">Tình trạng làm bài</th>
+                        <th scope="col" class="text-center" style="width: 142px;">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="exam, iterStat : ${exams}" class="exam-row"
+                        th:attr="data-status=${exam.status.name()}">
+                        <td data-label="STT">
+                            <span class="exam-index" th:text="${iterStat.count}">1</span>
+                        </td>
+                        <td data-label="Tên kỳ thi">
+                            <span class="exam-name" th:text="${exam.examName}">Kiểm tra giữa kỳ</span>
+                            <span class="row-note mt-1"
+                                  th:if="${exam.attemptStatus != null and exam.attemptStatus.name() == 'IN_PROGRESS'}">
+                                <i class="bi bi-hourglass-split" aria-hidden="true"></i>Bạn đang làm dở kỳ thi này
+                            </span>
+                        </td>
+                        <td data-label="Môn học">
+                            <span class="exam-subject">
+                                <i class="bi bi-book" aria-hidden="true"></i>
+                                <span th:text="${exam.subjectName}">Lập trình Java</span>
+                            </span>
+                        </td>
+                        <td data-label="Thời gian thi">
+                            <div class="exam-time">
+                                <div class="time-row">
+                                    <span class="time-label">Mở</span>
+                                    <span th:text="${#temporals.format(exam.startTime, 'dd/MM/yyyy HH:mm')}">06/12/2026 08:00</span>
+                                </div>
+                                <div class="time-row">
+                                    <span class="time-label">Đóng</span>
+                                    <span th:text="${#temporals.format(exam.endTime, 'dd/MM/yyyy HH:mm')}">06/12/2026 10:00</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Thời lượng" class="text-center">
+                            <span class="duration-chip">
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                <span th:text="${exam.durationMinutes + ' phút'}">45 phút</span>
+                            </span>
+                        </td>
+                        <td data-label="Trạng thái" class="text-center">
+                            <span th:if="${exam.status.name() == 'UP_COMING'}" class="status-pill is-upcoming">
+                                <span class="dot" aria-hidden="true"></span>Chưa mở
+                            </span>
+                            <span th:if="${exam.status.name() == 'ON_GOING'}" class="status-pill is-on-going">
+                                <span class="dot" aria-hidden="true"></span>Đang mở
+                            </span>
+                            <span th:if="${exam.status.name() == 'ENDED'}" class="status-pill is-ended">
+                                <span class="dot" aria-hidden="true"></span>Đã kết thúc
+                            </span>
+                        </td>
+                        <td data-label="Tình trạng làm bài" class="text-center">
+                            <span th:if="${exam.attemptStatus == null}" class="status-pill is-todo">
+                                <span class="dot" aria-hidden="true"></span>Chưa làm
+                            </span>
+                            <span th:if="${exam.attemptStatus != null and exam.attemptStatus.name() == 'IN_PROGRESS'}"
+                                  class="status-pill is-doing">
+                                <span class="dot" aria-hidden="true"></span>Chưa nộp bài
+                            </span>
+                            <span th:if="${exam.attemptStatus != null and exam.attemptStatus.name() == 'SUBMITTED'}"
+                                  class="status-pill is-done">
+                                <span class="dot" aria-hidden="true"></span>Đã làm
+                            </span>
+                        </td>
+                        <td data-label="Thao tác" class="text-center cell-action exam-action-cell">
+                            <form th:if="${exam.canEnter()}" method="post"
+                                  th:action="@{/student/exams/{examId}/attempts(examId=${exam.examId})}"
+                                  class="d-inline">
+                                <button type="submit" class="btn btn-primary btn-enter">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i>Vào thi
+                                </button>
+                            </form>
+                            <span th:unless="${exam.canEnter()}" class="action-hint">
+                                <span th:if="${exam.attemptStatus != null and exam.attemptStatus.name() == 'SUBMITTED'}">
+                                    <i class="bi bi-check2-circle" aria-hidden="true"></i>Đã nộp bài
+                                </span>
+                                <span th:if="${(exam.attemptStatus == null or exam.attemptStatus.name() != 'SUBMITTED') and exam.status.name() == 'UP_COMING'}">
+                                    <i class="bi bi-hourglass" aria-hidden="true"></i>Chưa đến giờ thi
+                                </span>
+                                <span th:if="${(exam.attemptStatus == null or exam.attemptStatus.name() != 'SUBMITTED') and exam.status.name() == 'ENDED'}">
+                                    <i class="bi bi-clock-history" aria-hidden="true"></i>Đã hết thời gian
+                                </span>
+                            </span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="exam-filter-empty" data-exam-filter-empty hidden>
+                <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-funnel"></i></span>
+                <p>Không có kỳ thi phù hợp với bộ lọc đã chọn.</p>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/exam-list.js}" defer></script>
+</div>
+</body>
+</html>
