@@ -21,6 +21,11 @@ public class StudentExamController {
         StudentExamListResponse response = examService.getExamsForStudent(currentUser.getId());
         model.addAttribute("classroomName", response.getClassroomName());
         model.addAttribute("exams", response.getExams());
+        model.addAttribute("ongoingCount", response.getOngoingCount());
+        model.addAttribute("upcomingCount", response.getUpcomingCount());
+        model.addAttribute("endedCount", response.getEndedCount());
+        model.addAttribute("submittedCount", response.getSubmittedCount());
+        model.addAttribute("enterableCount", response.getEnterableCount());
         return "student/exams/list";
     }
 }

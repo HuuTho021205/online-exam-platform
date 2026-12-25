@@ -12,4 +12,9 @@ import java.util.List;
 public class StudentExamListResponse {
     private String classroomName;
     private List<StudentExamResponse> exams;
+    private int ongoingCount;
+    private int upcomingCount;
+    private int endedCount;
+    private int submittedCount;
+    private int enterableCount;
 }

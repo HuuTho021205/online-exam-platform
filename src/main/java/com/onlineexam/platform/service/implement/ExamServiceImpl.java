@@ -90,12 +90,12 @@ public class ExamServiceImpl implements ExamService {
                 .orElseThrow(() -> new ResourceNotFoundException("User", "userId", studentId));
         Classroom classroom = student.getClassroom();
         if (classroom == null) {
-            return new StudentExamListResponse(null, List.of());
+            return new StudentExamListResponse(null, List.of(), 0, 0, 0, 0, 0);
         }
 
         List<Exam> exams = examRepository.findByClassroomId(classroom.getClassroomId());
         if (exams.isEmpty()) {
-            return new StudentExamListResponse(classroom.getClassName(), List.of());
+            return new StudentExamListResponse(classroom.getClassName(), List.of(), 0, 0, 0, 0, 0);
         }
 
         List<Long> examIds = exams.stream().map(Exam::getExamId).toList();
@@ -117,7 +117,31 @@ public class ExamServiceImpl implements ExamService {
                         ExamTimeStatus.resolve(exam.getStartTime(), exam.getEndTime(), now),
                         attemptStatusesByExamId.get(exam.getExamId())))
                 .toList();
-        return new StudentExamListResponse(classroom.getClassName(), responses);
+
+        int ongoingCount = (int) responses.stream()
+                .filter(response -> response.getStatus() == ExamTimeStatus.ON_GOING)
+                .count();
+        int upcomingCount = (int) responses.stream()
+                .filter(response -> response.getStatus() == ExamTimeStatus.UP_COMING)
+                .count();
+        int endedCount = (int) responses.stream()
+                .filter(response -> response.getStatus() == ExamTimeStatus.ENDED)
+                .count();
+        int submittedCount = (int) responses.stream()
+                .filter(response -> response.getAttemptStatus() == ExamAttemptStatus.SUBMITTED)
+                .count();
+        int enterableCount = (int) responses.stream()
+                .filter(StudentExamResponse::canEnter)
+                .count();
+
+        return new StudentExamListResponse(
+                classroom.getClassName(),
+                responses,
+                ongoingCount,
+                upcomingCount,
+                endedCount,
+                submittedCount,
+                enterableCount);
     }
 
     @Override
