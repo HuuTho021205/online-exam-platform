@@ -1,31 +1,85 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       th:replace="~{fragments/layout :: layout(title='Đăng nhập', content=~{:: #login})}">
-
+<head>
+    <title>Đăng nhập</title>
+</head>
 <body>
-<div id="login" class="col-md-5 mx-auto">
+<div id="login" class="login-shell">
+    <section class="login-card">
+        <aside class="login-aside">
+            <span class="aside-brand">
+                <span class="brand-mark" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
+                Online Exam
+            </span>
+            <div>
+                <h2>Thi trắc nghiệm tập trung, rõ ràng và thuận tiện.</h2>
+                <p>
+                    Một không gian chung cho giảng viên tạo đề và sinh viên làm bài đúng lịch,
+                    với giao diện dễ nhìn trên cả máy tính lẫn điện thoại.
+                </p>
+                <ul class="aside-points">
+                    <li>
+                        <span class="point-icon" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
+                        <span>Danh sách kỳ thi theo lớp, rõ trạng thái</span>
+                    </li>
+                    <li>
+                        <span class="point-icon" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+                        <span>Thời gian làm bài được hiển thị xuyên suốt</span>
+                    </li>
+                    <li>
+                        <span class="point-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                        <span>Phân quyền riêng cho quản trị, giảng viên và sinh viên</span>
+                    </li>
+                </ul>
+            </div>
+            <p class="aside-note">Dành cho sinh viên và giảng viên của nhà trường.</p>
+        </aside>
 
-    <h1 class="h3 mb-3 fw-normal">Đăng nhập</h1>
-    <div th:if="${param.error}" class="alert alert-danger py-2" role="alert">
-        Sai tên đăng nhập hoặc mật khẩu
-    </div>
+        <div class="login-form-pane">
+            <h1>Đăng nhập</h1>
+            <p class="login-subtitle">Sử dụng tài khoản đã được cấp để tiếp tục.</p>
 
-    <!-- 2. Thông báo khi vừa đăng xuất (URL có ?logout) -->
-    <div th:if="${param.logout}" class="alert alert-success py-2" role="alert">
-        Đã đăng xuất
-    </div>
+            <div th:if="${param.error}" class="alert alert-danger py-2" role="alert">
+                <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
+                Sai tên đăng nhập hoặc mật khẩu
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success py-2" role="alert">
+                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>
+                Đã đăng xuất
+            </div>
 
-    <form th:action="@{/login}" method="post">
-        <div class="form-floating">
-            <input type="text" class="form-control" id="floatingInput" placeholder="Tên đăng nhập" name="username">
-            <label for="floatingInput">Tên đăng nhập</label>
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Tên đăng nhập</label>
+                    <div class="input-group">
+                        <span class="input-group-text" aria-hidden="true"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" id="username" name="username"
+                               placeholder="Nhập tên đăng nhập"
+                               autocomplete="username" autofocus required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Mật khẩu</label>
+                    <div class="input-group">
+                        <span class="input-group-text" aria-hidden="true"><i class="bi bi-lock"></i></span>
+                        <input type="password" class="form-control" id="password" name="password"
+                               placeholder="Nhập mật khẩu"
+                               autocomplete="current-password" required>
+                        <button class="btn btn-toggle-password" type="button" id="togglePassword"
+                                data-toggle-password aria-controls="password" aria-label="Hiện mật khẩu">Hiện</button>
+                    </div>
+                </div>
+                <button class="btn btn-primary w-100 py-2" type="submit">
+                    <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Đăng nhập
+                </button>
+            </form>
+
+            <a th:href="@{/}" class="login-back-link">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>Về trang chủ
+            </a>
         </div>
-        <div class="form-floating">
-            <input type="password" class="form-control" id="floatingPassword" placeholder="Password" name="password">
-            <label for="floatingPassword">Password</label>
-        </div>
-        <button class="btn btn-primary w-100 py-2" type="submit">Đăng nhập</button>
-    </form>
+    </section>
 </div>
 </body>
 </html>

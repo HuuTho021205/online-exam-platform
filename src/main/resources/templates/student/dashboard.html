@@ -1,10 +1,118 @@
 <!doctype html>
-<html lang="vi" xmlns:th ="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout(title='dashboard', content=~{:: #student-dashboard} )}">
-
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(title='Tổng quan sinh viên', content=~{:: #student-dashboard})}">
+<head>
+    <title>Tổng quan sinh viên</title>
+</head>
 <body>
-<div id="student-dashboard" class="col-md-5 mx-auto">
-    <h1>Trang sinh viên</h1>
+<div id="student-dashboard">
+    <section class="welcome-banner">
+        <div class="welcome-content">
+            <span class="page-kicker">
+                <i class="bi bi-mortarboard" aria-hidden="true"></i>Không gian sinh viên
+            </span>
+            <h1>Xin chào, <span sec:authentication="principal.fullName">bạn</span></h1>
+            <p>
+                Theo dõi lịch thi, kiểm tra trạng thái bài làm và vào phòng thi đúng khung giờ
+                mà giảng viên đã cấu hình cho lớp của bạn.
+            </p>
+            <div class="welcome-actions">
+                <a th:href="@{/student/exams}" class="btn btn-on-dark">
+                    <i class="bi bi-journal-check me-2" aria-hidden="true"></i>Xem kỳ thi của tôi
+                </a>
+            </div>
+        </div>
+        <div class="welcome-visual" aria-hidden="true">
+            <i class="bi bi-journal-check"></i>
+        </div>
+    </section>
+
+    <div class="row g-4 dashboard-section">
+        <div class="col-lg-8">
+            <section class="card dashboard-card">
+                <div class="dashboard-card-head">
+                    <div>
+                        <span class="page-kicker">Kỳ thi của lớp</span>
+                        <h2>Nắm rõ lịch thi trong một nơi</h2>
+                    </div>
+                    <span class="dashboard-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
+                </div>
+                <p>
+                    Danh sách kỳ thi hiển thị đầy đủ môn học, khung giờ mở đề, thời lượng làm bài
+                    và tình trạng bài làm của bạn. Kỳ thi đang mở sẽ có nút vào thi ngay tại danh sách.
+                </p>
+                <div class="feature-chips">
+                    <span class="soft-chip is-primary"><i class="bi bi-clock me-1" aria-hidden="true"></i>Khung giờ rõ ràng</span>
+                    <span class="soft-chip"><i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Thời lượng làm bài</span>
+                    <span class="soft-chip"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Trạng thái bài làm</span>
+                </div>
+                <div class="card-action">
+                    <a th:href="@{/student/exams}" class="btn btn-primary">
+                        Mở danh sách kỳ thi <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="card tips-card">
+                <h2><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Lưu ý trước khi thi</h2>
+                <ul class="tips-list">
+                    <li>
+                        <span class="tip-icon is-amber" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+                        <div>
+                            <strong>Chủ động thời gian</strong>
+                            <span class="tip-desc">Vào thi sớm trong khung giờ mở đề để không bị thiếu thời gian.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="tip-icon" aria-hidden="true"><i class="bi bi-wifi"></i></span>
+                        <div>
+                            <strong>Kiểm tra kết nối</strong>
+                            <span class="tip-desc">Chuẩn bị thiết bị và đường truyền ổn định trước khi bắt đầu làm bài.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="tip-icon is-green" aria-hidden="true"><i class="bi bi-eye"></i></span>
+                        <div>
+                            <strong>Đọc kỹ trạng thái</strong>
+                            <span class="tip-desc">Kỳ thi “Đang mở” và chưa nộp bài là thời điểm bạn có thể vào thi.</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </div>
+
+    <section class="card process-card">
+        <div class="process-card-header">
+            <h2>Ba bước để hoàn thành kỳ thi</h2>
+            <span>Quy trình gọn gàng, dễ theo dõi</span>
+        </div>
+        <ol class="process-grid">
+            <li class="process-step">
+                <span class="step-number">1</span>
+                <div>
+                    <strong>Chọn kỳ thi đang mở</strong>
+                    <span class="step-desc">Mở danh sách kỳ thi và chọn kỳ thi có trạng thái “Đang mở”.</span>
+                </div>
+            </li>
+            <li class="process-step">
+                <span class="step-number">2</span>
+                <div>
+                    <strong>Làm bài tập trung</strong>
+                    <span class="step-desc">Đọc kỹ câu hỏi, chọn đáp án và theo dõi thời gian làm bài còn lại.</span>
+                </div>
+            </li>
+            <li class="process-step">
+                <span class="step-number">3</span>
+                <div>
+                    <strong>Kiểm tra và nộp bài</strong>
+                    <span class="step-desc">Rà soát các câu đã trả lời trước khi xác nhận nộp bài.</span>
+                </div>
+            </li>
+        </ol>
+    </section>
 </div>
 </body>
 </html>
