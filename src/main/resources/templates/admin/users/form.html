@@ -135,7 +135,7 @@
                             <option value="">-- Chọn vai trò --</option>
                             <option th:each="r : ${roles}"
                                     th:value="${r}"
-                                    th:text="${r.name() == 'ADMIN' ? 'Quản trị viên' : (r.name() == 'LECTURER' ? 'Giảng viên' : 'Sinh viên')}">
+                                    th:text="${r.displayName}">
                             </option>
                         </select>
                         <div class="invalid-feedback"

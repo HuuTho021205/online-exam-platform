@@ -28,7 +28,7 @@
         </a>
         <a th:each="r : ${roles}"
            th:href="@{/admin/users(role=${r})}"
-           th:text="${r.name() == 'ADMIN' ? 'Quản trị viên' : (r.name() == 'LECTURER' ? 'Giảng viên' : 'Sinh viên')}"
+           th:text="${r.displayName}"
            class="btn"
            th:classappend="${selectedRole == r} ? 'is-active' : ''"
            th:attr="aria-current=${selectedRole == r ? 'page' : null}">
@@ -81,9 +81,9 @@
                     <td data-label="Họ và tên" th:text="${user.fullName}">Trần Đình Hữu Thọ</td>
                     <td data-label="Email" th:text="${user.email}">admin@gmail.com</td>
                     <td data-label="Vai trò" class="text-center">
-                        <span th:if="${user.role.name() == 'ADMIN'}" class="role-chip is-admin">Quản trị viên</span>
-                        <span th:if="${user.role.name() == 'LECTURER'}" class="role-chip is-lecturer">Giảng viên</span>
-                        <span th:if="${user.role.name() == 'STUDENT'}" class="role-chip is-student">Sinh viên</span>
+                        <span th:if="${user.role.name() == 'ADMIN'}" class="role-chip is-admin" th:text="${user.role.displayName}">Quản trị viên</span>
+                        <span th:if="${user.role.name() == 'LECTURER'}" class="role-chip is-lecturer" th:text="${user.role.displayName}">Giảng viên</span>
+                        <span th:if="${user.role.name() == 'STUDENT'}" class="role-chip is-student" th:text="${user.role.displayName}">Sinh viên</span>
                     </td>
                     <td data-label="Lớp học">
                         <span th:classappend="${user.classroomName == null} ? 'text-muted' : ''"

@@ -36,12 +36,7 @@
         </p>
     </div>
 
-    <div th:if="${classroomName != null and !#lists.isEmpty(exams)}"
-         th:with="ongoingExams=${exams.?[status.name() == 'ON_GOING']},
-                  upcomingExams=${exams.?[status.name() == 'UP_COMING']},
-                  endedExams=${exams.?[status.name() == 'ENDED']},
-                  submittedExams=${exams.?[attemptStatus != null and attemptStatus.name() == 'SUBMITTED']},
-                  enterableExams=${exams.?[canEnter()]}">
+    <div th:if="${classroomName != null and !#lists.isEmpty(exams)}">
 
         <div class="row g-3 exam-stats">
             <div class="col-6 col-xl-3">
@@ -58,7 +53,7 @@
                     <span class="stat-icon is-success" aria-hidden="true"><i class="bi bi-broadcast"></i></span>
                     <div>
                         <div class="stat-label">Đang mở</div>
-                        <div class="stat-value" th:text="${#lists.size(ongoingExams)}">0</div>
+                        <div class="stat-value" th:text="${ongoingCount}">0</div>
                     </div>
                 </div>
             </div>
@@ -67,7 +62,7 @@
                     <span class="stat-icon is-amber" aria-hidden="true"><i class="bi bi-pencil-square"></i></span>
                     <div>
                         <div class="stat-label">Có thể vào thi</div>
-                        <div class="stat-value" th:text="${#lists.size(enterableExams)}">0</div>
+                        <div class="stat-value" th:text="${enterableCount}">0</div>
                     </div>
                 </div>
             </div>
@@ -76,7 +71,7 @@
                     <span class="stat-icon is-neutral" aria-hidden="true"><i class="bi bi-check2-circle"></i></span>
                     <div>
                         <div class="stat-label">Đã nộp bài</div>
-                        <div class="stat-value" th:text="${#lists.size(submittedExams)}">0</div>
+                        <div class="stat-value" th:text="${submittedCount}">0</div>
                     </div>
                 </div>
             </div>
@@ -93,13 +88,13 @@
                         Tất cả <span class="filter-count" th:text="${#lists.size(exams)}">0</span>
                     </button>
                     <button type="button" class="btn" data-exam-filter="ON_GOING" aria-pressed="false">
-                        Đang mở <span class="filter-count" th:text="${#lists.size(ongoingExams)}">0</span>
+                        Đang mở <span class="filter-count" th:text="${ongoingCount}">0</span>
                     </button>
                     <button type="button" class="btn" data-exam-filter="UP_COMING" aria-pressed="false">
-                        Chưa mở <span class="filter-count" th:text="${#lists.size(upcomingExams)}">0</span>
+                        Chưa mở <span class="filter-count" th:text="${upcomingCount}">0</span>
                     </button>
                     <button type="button" class="btn" data-exam-filter="ENDED" aria-pressed="false">
-                        Đã kết thúc <span class="filter-count" th:text="${#lists.size(endedExams)}">0</span>
+                        Đã kết thúc <span class="filter-count" th:text="${endedCount}">0</span>
                     </button>
                 </div>
             </div>
