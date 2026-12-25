@@ -5,63 +5,81 @@
     <title th:text="${pageTitle}">Lớp học</title>
 </head>
 <body>
-<main id="classroom-form" class="container py-4" style="max-width: 720px;">
-    <div class="mb-3">
-        <h2 th:text="${pageTitle}">Thêm lớp học</h2>
+<div id="classroom-form" class="form-page">
+    <div class="page-heading">
+        <div>
+            <span class="page-kicker">
+                <i class="bi bi-building" aria-hidden="true"></i>Lớp học
+            </span>
+            <h1 class="page-title" th:text="${pageTitle}">Thêm lớp học</h1>
+            <p class="page-description mb-0">Nhập thông tin lớp và ngành đào tạo tương ứng.</p>
+        </div>
+        <a th:href="@{/admin/classrooms}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại
+        </a>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card form-card">
         <div class="card-body">
             <form th:action="@{${formAction}}" th:object="${classroomRequest}" method="post" novalidate>
+                <div class="form-section">
+                    <div class="form-section-head">
+                        <span class="form-section-icon" aria-hidden="true"><i class="bi bi-info-circle"></i></span>
+                        <div>
+                            <h2>Thông tin lớp học</h2>
+                            <p>Tên lớp được dùng khi giao kỳ thi và xếp sinh viên vào lớp.</p>
+                        </div>
+                    </div>
 
-                <div class="mb-3">
-                    <label for="className" class="form-label fw-semibold">
-                        Tên lớp học <span class="text-danger">*</span>
-                    </label>
-                    <input type="text"
-                           id="className"
-                           th:field="*{className}"
-                           class="form-control"
-                           th:classappend="${#fields.hasErrors('className')} ? 'is-invalid'"
-                           placeholder="Nhập tên lớp học (ví dụ: K47B)">
-                    <div class="invalid-feedback"
-                         th:if="${#fields.hasErrors('className')}"
-                         th:errors="*{className}">
-                        Lỗi tên lớp học
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="className" class="form-label">
+                                Tên lớp học <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <input type="text"
+                                   id="className"
+                                   th:field="*{className}"
+                                   class="form-control"
+                                   th:classappend="${#fields.hasErrors('className')} ? 'is-invalid'"
+                                   placeholder="Nhập tên lớp học (ví dụ: K47B)">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('className')}"
+                                 th:errors="*{className}">
+                                Lỗi tên lớp học
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="majorId" class="form-label">
+                                Ngành học <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <select id="majorId"
+                                    th:field="*{majorId}"
+                                    class="form-select"
+                                    th:classappend="${#fields.hasErrors('majorId')} ? 'is-invalid'">
+                                <option value="">-- Chọn ngành học --</option>
+                                <option th:each="major : ${majors}"
+                                        th:value="${major.majorId}"
+                                        th:text="${major.majorName}">
+                                </option>
+                            </select>
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('majorId')}"
+                                 th:errors="*{majorId}">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="mb-4">
-                    <label for="majorId" class="form-label fw-semibold">
-                        Ngành học <span class="text-danger">*</span>
-                    </label>
-                    <select id="majorId"
-                            th:field="*{majorId}"
-                            class="form-select"
-                            th:classappend="${#fields.hasErrors('majorId')} ? 'is-invalid'">
-                        <option value="">-- Chọn ngành học --</option>
-                        <option th:each="major : ${majors}"
-                                th:value="${major.majorId}"
-                                th:text="${major.majorName}">
-                        </option>
-                    </select>
-                    <div class="invalid-feedback"
-                         th:if="${#fields.hasErrors('majorId')}"
-                         th:errors="*{majorId}">
-                    </div>
-                </div>
-
-                <div class="d-flex gap-2">
+                <div class="form-actions">
                     <button type="submit" class="btn btn-primary">
-                        Lưu
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu lớp học
                     </button>
-                    <a th:href="@{/admin/classrooms}" class="btn btn-secondary">
-                        Quay lại
-                    </a>
+                    <a th:href="@{/admin/classrooms}" class="btn btn-outline-secondary">Quay lại</a>
                 </div>
             </form>
         </div>
     </div>
-</main>
+</div>
 </body>
 </html>

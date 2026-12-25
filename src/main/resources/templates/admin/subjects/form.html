@@ -5,42 +5,59 @@
     <title th:text="${pageTitle}">Môn học</title>
 </head>
 <body>
-<main id="subject-form" class="container py-4" style="max-width: 720px;">
-    <div class="mb-3">
-        <h2 th:text="${pageTitle}">Thêm môn học</h2>
+<div id="subject-form" class="form-page">
+    <div class="page-heading">
+        <div>
+            <span class="page-kicker">
+                <i class="bi bi-book" aria-hidden="true"></i>Môn học
+            </span>
+            <h1 class="page-title" th:text="${pageTitle}">Thêm môn học</h1>
+            <p class="page-description mb-0">Tên môn học sẽ được dùng khi tạo câu hỏi và kỳ thi.</p>
+        </div>
+        <a th:href="@{/admin/subjects}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại
+        </a>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card form-card">
         <div class="card-body">
             <form th:action="@{${formAction}}" th:object="${subjectRequest}" method="post" novalidate>
+                <div class="form-section">
+                    <div class="form-section-head">
+                        <span class="form-section-icon" aria-hidden="true"><i class="bi bi-info-circle"></i></span>
+                        <div>
+                            <h2>Thông tin môn học</h2>
+                            <p>Tên môn học hiển thị trong ngân hàng câu hỏi, kỳ thi và danh mục ngành.</p>
+                        </div>
+                    </div>
 
-                <div class="mb-3">
-                    <label for="subjectName" class="form-label fw-semibold">
-                        Tên môn học <span class="text-danger">*</span>
-                    </label>
-                    <input type="text"
-                           id="subjectName"
-                           th:field="*{subjectName}"
-                           class="form-control"
-                           th:classappend="${#fields.hasErrors('subjectName')} ? 'is-invalid'"
-                           placeholder="Nhập tên môn học (ví dụ: Toán)">
-                    <div class="invalid-feedback"
-                         th:if="${#fields.hasErrors('subjectName')}"
-                         th:errors="*{subjectName}">
-                        Lỗi tên môn
+                    <div class="mb-0">
+                        <label for="subjectName" class="form-label">
+                            Tên môn học <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                        <input type="text"
+                               id="subjectName"
+                               th:field="*{subjectName}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('subjectName')} ? 'is-invalid'"
+                               placeholder="Nhập tên môn học (ví dụ: Toán)">
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('subjectName')}"
+                             th:errors="*{subjectName}">
+                            Lỗi tên môn
+                        </div>
                     </div>
                 </div>
-                <div class="d-flex gap-2">
+
+                <div class="form-actions">
                     <button type="submit" class="btn btn-primary">
-                        Lưu
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu môn học
                     </button>
-                    <a th:href="@{/admin/subjects}" class="btn btn-secondary">
-                        Quay lại
-                    </a>
+                    <a th:href="@{/admin/subjects}" class="btn btn-outline-secondary">Quay lại</a>
                 </div>
             </form>
         </div>
     </div>
-</main>
+</div>
 </body>
 </html>

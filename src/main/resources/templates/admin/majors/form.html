@@ -5,81 +5,96 @@
     <title th:text="${pageTitle}">Ngành học</title>
 </head>
 <body>
-<main id="major-form" class="container py-4" style="max-width: 720px;">
-    <!-- Tiêu đề trang động tiếng Việt -->
-    <div class="mb-3">
-        <h2 th:text="${pageTitle}">Thêm ngành học</h2>
+<div id="major-form" class="form-page">
+    <div class="page-heading">
+        <div>
+            <span class="page-kicker">
+                <i class="bi bi-diagram-3" aria-hidden="true"></i>Ngành học
+            </span>
+            <h1 class="page-title" th:text="${pageTitle}">Thêm ngành học</h1>
+            <p class="page-description mb-0">Đặt tên ngành và chọn các môn học thuộc ngành.</p>
+        </div>
+        <a th:href="@{/admin/majors}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại
+        </a>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card form-card">
         <div class="card-body">
-            <!-- Biểu mẫu dùng th:action để Spring Security tự động chèn token CSRF -->
             <form th:action="@{${formAction}}" th:object="${majorRequest}" method="post" novalidate>
+                <div class="form-section">
+                    <div class="form-section-head">
+                        <span class="form-section-icon" aria-hidden="true"><i class="bi bi-info-circle"></i></span>
+                        <div>
+                            <h2>Thông tin ngành học</h2>
+                            <p>Tên ngành hiển thị trong danh mục đào tạo và hồ sơ lớp học.</p>
+                        </div>
+                    </div>
 
-                <!-- Ô nhập tên ngành -->
-                <div class="mb-3">
-                    <label for="majorName" class="form-label fw-semibold">
-                        Tên ngành <span class="text-danger">*</span>
-                    </label>
-                    <input type="text"
-                           id="majorName"
-                           th:field="*{majorName}"
-                           class="form-control"
-                           th:classappend="${#fields.hasErrors('majorName')} ? 'is-invalid'"
-                           placeholder="Nhập tên ngành học (ví dụ: Kỹ thuật phần mềm)">
-                    <!-- Hiển thị thông báo lỗi ngay tại ô tên ngành -->
-                    <div class="invalid-feedback"
-                         th:if="${#fields.hasErrors('majorName')}"
-                         th:errors="*{majorName}">
-                        Lỗi tên ngành
+                    <div class="mb-0">
+                        <label for="majorName" class="form-label">
+                            Tên ngành <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                        <input type="text"
+                               id="majorName"
+                               th:field="*{majorName}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('majorName')} ? 'is-invalid'"
+                               placeholder="Nhập tên ngành học (ví dụ: Kỹ thuật phần mềm)">
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('majorName')}"
+                             th:errors="*{majorName}">
+                            Lỗi tên ngành
+                        </div>
                     </div>
                 </div>
 
-                <!-- Danh sách môn học dạng checkbox nhiều lựa chọn -->
-                <div class="mb-4">
-                    <label class="form-label fw-semibold d-block">
-                        Danh sách môn học thuộc ngành
-                    </label>
+                <div class="form-section">
+                    <div class="form-section-head">
+                        <span class="form-section-icon" aria-hidden="true"><i class="bi bi-book"></i></span>
+                        <div>
+                            <h2>Môn học thuộc ngành</h2>
+                            <p>Chọn một hoặc nhiều môn học sẽ được gán vào ngành này.</p>
+                        </div>
+                    </div>
 
-                    <div th:if="${#lists.isEmpty(subjects)}" class="text-muted fst-italic">
+                    <div th:if="${#lists.isEmpty(subjects)}" class="alert alert-info mb-0" role="status">
+                        <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
                         Hiện chưa có môn học nào trong hệ thống.
                     </div>
 
                     <div th:unless="${#lists.isEmpty(subjects)}"
-                         class="border rounded p-3 bg-light"
-                         style="max-height: 280px; overflow-y: auto;">
-                        <div class="form-check mb-2" th:each="subject : ${subjects}">
+                         class="class-options is-scrollable"
+                         th:classappend="${#fields.hasErrors('subjectIds')} ? 'has-error'">
+                        <label class="class-option"
+                               th:each="subject : ${subjects}"
+                               th:for="${'subject_' + subject.subjectId}">
                             <input class="form-check-input"
                                    type="checkbox"
-                                   th:id="'subject_' + ${subject.subjectId}"
+                                   th:id="${'subject_' + subject.subjectId}"
                                    th:field="*{subjectIds}"
                                    th:value="${subject.subjectId}">
-                            <label class="form-check-label"
-                                   th:for="'subject_' + ${subject.subjectId}"
-                                   th:text="${subject.subjectName}">
+                            <span class="form-check-label" th:text="${subject.subjectName}">
                                 Tên môn học
-                            </label>
-                        </div>
+                            </span>
+                        </label>
                     </div>
-                    <!-- Hiển thị lỗi của trường subjectIds nếu có -->
-                    <div class="text-danger small mt-1"
+
+                    <div class="text-danger small mt-2"
                          th:if="${#fields.hasErrors('subjectIds')}"
                          th:errors="*{subjectIds}">
                     </div>
                 </div>
 
-                <!-- Nút Lưu và Quay lại -->
-                <div class="d-flex gap-2">
+                <div class="form-actions">
                     <button type="submit" class="btn btn-primary">
-                        Lưu
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu ngành học
                     </button>
-                    <a th:href="@{/admin/majors}" class="btn btn-secondary">
-                        Quay lại
-                    </a>
+                    <a th:href="@{/admin/majors}" class="btn btn-outline-secondary">Quay lại</a>
                 </div>
             </form>
         </div>
     </div>
-</main>
+</div>
 </body>
 </html>

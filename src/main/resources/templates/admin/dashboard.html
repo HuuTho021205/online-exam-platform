@@ -3,99 +3,159 @@
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{fragments/layout :: layout(title='Trang quản trị', content=~{:: #admin-dashboard})}">
+<head>
+    <title>Trang quản trị</title>
+</head>
 <body>
-<main id="admin-dashboard" class="container py-4">
-    <div class="mb-4">
-        <h2 class="mb-1">Trang quản trị hệ thống</h2>
-        <p class="text-muted mb-0">
-            Xin chào, <strong sec:authentication="principal.fullName">Quản trị viên</strong>. Chọn phân hệ bên dưới để quản lý dữ liệu.
-        </p>
+<div id="admin-dashboard">
+    <section class="welcome-banner is-admin">
+        <div class="welcome-content">
+            <span class="page-kicker">
+                <i class="bi bi-shield-lock" aria-hidden="true"></i>Không gian quản trị
+            </span>
+            <h1>Xin chào, <span sec:authentication="principal.fullName">Quản trị viên</span></h1>
+            <p>
+                Quản lý tài khoản, ngành học, lớp học và môn học trên một màn hình. Chọn phân hệ
+                bên dưới để bắt đầu cập nhật dữ liệu hệ thống.
+            </p>
+            <div class="welcome-actions">
+                <a th:href="@{/admin/users}" class="btn btn-on-dark">
+                    <i class="bi bi-people me-2" aria-hidden="true"></i>Quản lý người dùng
+                </a>
+                <a th:href="@{/admin/majors}" class="btn btn-on-dark-outline">
+                    <i class="bi bi-diagram-3 me-2" aria-hidden="true"></i>Danh mục đào tạo
+                </a>
+            </div>
+        </div>
+        <div class="welcome-visual" aria-hidden="true">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+    </section>
+
+    <div class="row g-3 g-lg-4 dashboard-section">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a th:href="@{/admin/users}" class="admin-module-card">
+                <div class="admin-module-top">
+                    <div>
+                        <div class="admin-module-label">Người dùng</div>
+                        <div class="admin-module-value" th:text="${totalUsers ?: 0}">0</div>
+                    </div>
+                    <span class="admin-module-icon" aria-hidden="true"><i class="bi bi-people-fill"></i></span>
+                </div>
+                <p>Tài khoản, vai trò và trạng thái hoạt động của người dùng trong hệ thống.</p>
+                <span class="admin-module-link">
+                    Quản lý người dùng <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </span>
+            </a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a th:href="@{/admin/majors}" class="admin-module-card">
+                <div class="admin-module-top">
+                    <div>
+                        <div class="admin-module-label">Ngành học</div>
+                        <div class="admin-module-value" th:text="${totalMajors ?: 0}">0</div>
+                    </div>
+                    <span class="admin-module-icon is-success" aria-hidden="true"><i class="bi bi-diagram-3-fill"></i></span>
+                </div>
+                <p>Ngành đào tạo, các môn học trực thuộc và số lớp trong từng ngành.</p>
+                <span class="admin-module-link">
+                    Quản lý ngành học <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </span>
+            </a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a th:href="@{/admin/classrooms}" class="admin-module-card">
+                <div class="admin-module-top">
+                    <div>
+                        <div class="admin-module-label">Lớp học</div>
+                        <div class="admin-module-value" th:text="${totalClassrooms ?: 0}">0</div>
+                    </div>
+                    <span class="admin-module-icon is-amber" aria-hidden="true"><i class="bi bi-building-fill"></i></span>
+                </div>
+                <p>Lớp học theo ngành đào tạo và số lượng sinh viên đang thuộc lớp.</p>
+                <span class="admin-module-link">
+                    Quản lý lớp học <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </span>
+            </a>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <a th:href="@{/admin/subjects}" class="admin-module-card">
+                <div class="admin-module-top">
+                    <div>
+                        <div class="admin-module-label">Môn học</div>
+                        <div class="admin-module-value" th:text="${totalSubjects ?: 0}">0</div>
+                    </div>
+                    <span class="admin-module-icon is-indigo" aria-hidden="true"><i class="bi bi-book-fill"></i></span>
+                </div>
+                <p>Môn học dùng cho ngân hàng câu hỏi, kỳ thi và chương trình đào tạo.</p>
+                <span class="admin-module-link">
+                    Quản lý môn học <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </span>
+            </a>
+        </div>
     </div>
 
     <div class="row g-4">
-        <div class="col-12 col-sm-6 col-lg-3">
-            <a th:href="@{/admin/users}" class="text-decoration-none">
-                <div class="card h-100 shadow-sm border-0 border-start border-4 border-primary">
-                    <div class="card-body d-flex flex-column justify-content-between">
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div>
-                                <div class="text-muted small text-uppercase fw-semibold">Người dùng</div>
-                                <h3 class="fw-bold text-dark mt-1 mb-0" th:text="${totalUsers ?: 0}">0</h3>
-                            </div>
-                            <span class="badge bg-primary-subtle text-primary p-2 fs-5">
-                                <i class="bi bi-people-fill"></i>
-                            </span>
-                        </div>
-                        <div class="text-primary small fw-semibold">
-                            Quản lý người dùng <i class="bi bi-arrow-right ms-1"></i>
-                        </div>
-                    </div>
+        <div class="col-lg-7">
+            <section class="card process-card h-100">
+                <div class="process-card-header">
+                    <h2>Quy trình thiết lập danh mục</h2>
+                    <span>Ba bước cơ bản</span>
                 </div>
-            </a>
+                <ol class="process-grid">
+                    <li class="process-step">
+                        <span class="step-number">1</span>
+                        <div>
+                            <strong>Tạo môn học</strong>
+                            <span class="step-desc">Khởi tạo các môn học làm nền tảng cho câu hỏi và kỳ thi.</span>
+                        </div>
+                    </li>
+                    <li class="process-step">
+                        <span class="step-number">2</span>
+                        <div>
+                            <strong>Tổ chức ngành &amp; lớp</strong>
+                            <span class="step-desc">Gán môn học vào ngành, sau đó tạo lớp thuộc ngành tương ứng.</span>
+                        </div>
+                    </li>
+                    <li class="process-step">
+                        <span class="step-number">3</span>
+                        <div>
+                            <strong>Cấp tài khoản</strong>
+                            <span class="step-desc">Tạo người dùng, chọn vai trò và xếp sinh viên vào lớp học.</span>
+                        </div>
+                    </li>
+                </ol>
+            </section>
         </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-            <a th:href="@{/admin/majors}" class="text-decoration-none">
-                <div class="card h-100 shadow-sm border-0 border-start border-4 border-success">
-                    <div class="card-body d-flex flex-column justify-content-between">
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div>
-                                <div class="text-muted small text-uppercase fw-semibold">Ngành học</div>
-                                <h3 class="fw-bold text-dark mt-1 mb-0" th:text="${totalMajors ?: 0}">0</h3>
-                            </div>
-                            <span class="badge bg-success-subtle text-success p-2 fs-5">
-                                <i class="bi bi-diagram-3-fill"></i>
-                            </span>
+        <div class="col-lg-5">
+            <section class="card tips-card h-100">
+                <h2><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Lưu ý khi quản trị</h2>
+                <ul class="tips-list">
+                    <li>
+                        <span class="tip-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+                        <div>
+                            <strong>Dữ liệu liên kết</strong>
+                            <span class="tip-desc">Môn học, ngành học và lớp học có liên kết với nhau; nên tạo đủ danh mục trước khi gán.</span>
                         </div>
-                        <div class="text-success small fw-semibold">
-                            Quản lý ngành <i class="bi bi-arrow-right ms-1"></i>
+                    </li>
+                    <li>
+                        <span class="tip-icon is-amber" aria-hidden="true"><i class="bi bi-person-lock"></i></span>
+                        <div>
+                            <strong>Khóa thay vì xóa</strong>
+                            <span class="tip-desc">Khi cần ngừng truy cập tạm thời, hãy vô hiệu hóa tài khoản thay vì xóa dữ liệu.</span>
                         </div>
-                    </div>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-12 col-sm-6 col-lg-3">
-            <a th:href="@{/admin/classrooms}" class="text-decoration-none">
-                <div class="card h-100 shadow-sm border-0 border-start border-4 border-warning">
-                    <div class="card-body d-flex flex-column justify-content-between">
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div>
-                                <div class="text-muted small text-uppercase fw-semibold">Lớp học</div>
-                                <h3 class="fw-bold text-dark mt-1 mb-0" th:text="${totalClassrooms ?: 0}">0</h3>
-                            </div>
-                            <span class="badge bg-warning-subtle text-warning p-2 fs-5">
-                                <i class="bi bi-building-fill"></i>
-                            </span>
+                    </li>
+                    <li>
+                        <span class="tip-icon is-green" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                        <div>
+                            <strong>Kiểm tra ràng buộc</strong>
+                            <span class="tip-desc">Danh mục đang được sử dụng bởi câu hỏi, kỳ thi hoặc tài khoản sẽ không thể xóa.</span>
                         </div>
-                        <div class="text-warning-emphasis small fw-semibold">
-                            Quản lý lớp học <i class="bi bi-arrow-right ms-1"></i>
-                        </div>
-                    </div>
-                </div>
-            </a>
-        </div>
-
-        <div class="col-12 col-sm-6 col-lg-3">
-            <a th:href="@{/admin/subjects}" class="text-decoration-none">
-                <div class="card h-100 shadow-sm border-0 border-start border-4 border-info">
-                    <div class="card-body d-flex flex-column justify-content-between">
-                        <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div>
-                                <div class="text-muted small text-uppercase fw-semibold">Môn học</div>
-                                <h3 class="fw-bold text-dark mt-1 mb-0" th:text="${totalSubjects ?: 0}">0</h3>
-                            </div>
-                            <span class="badge bg-info-subtle text-info p-2 fs-5">
-                                <i class="bi bi-book-fill"></i>
-                            </span>
-                        </div>
-                        <div class="text-info-emphasis small fw-semibold">
-                            Quản lý môn học <i class="bi bi-arrow-right ms-1"></i>
-                        </div>
-                    </div>
-                </div>
-            </a>
+                    </li>
+                </ul>
+            </section>
         </div>
     </div>
-</main>
+</div>
 </body>
 </html>
