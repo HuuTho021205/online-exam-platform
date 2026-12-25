@@ -1,10 +1,150 @@
 <!doctype html>
-<html lang="vi" xmlns:th ="http://www.thymeleaf.org"
-      th:replace="~{fragments/layout :: layout(title='dashboard', content=~{:: #lecturer-dashboard} )}">
-
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout(title='Tổng quan giảng viên', content=~{:: #lecturer-dashboard})}">
+<head>
+    <title>Tổng quan giảng viên</title>
+</head>
 <body>
-<div id="lecturer-dashboard" class="col-md-5 mx-auto">
-    <h1>Trang giảng viên</h1>
+<div id="lecturer-dashboard">
+    <section class="welcome-banner is-lecturer">
+        <div class="welcome-content">
+            <span class="page-kicker">
+                <i class="bi bi-easel2" aria-hidden="true"></i>Không gian giảng viên
+            </span>
+            <h1>Xin chào, <span sec:authentication="principal.fullName">giảng viên</span></h1>
+            <p>
+                Chuẩn bị ngân hàng câu hỏi, tạo kỳ thi theo cấu hình mong muốn và giao đề đến
+                đúng lớp sinh viên một cách nhanh chóng.
+            </p>
+            <div class="welcome-actions">
+                <a th:href="@{/lecturer/exams/new}" class="btn btn-on-dark">
+                    <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Tạo kỳ thi mới
+                </a>
+                <a th:href="@{/lecturer/questions/new}" class="btn btn-on-dark-outline">
+                    <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Thêm câu hỏi
+                </a>
+            </div>
+        </div>
+        <div class="welcome-visual" aria-hidden="true">
+            <i class="bi bi-person-workspace"></i>
+        </div>
+    </section>
+
+    <div class="row g-4 dashboard-section">
+        <div class="col-lg-6">
+            <section class="card dashboard-card">
+                <div class="dashboard-card-head">
+                    <div>
+                        <span class="page-kicker">Nội dung học tập</span>
+                        <h2>Ngân hàng câu hỏi</h2>
+                    </div>
+                    <span class="dashboard-icon is-green" aria-hidden="true"><i class="bi bi-patch-question"></i></span>
+                </div>
+                <p>
+                    Quản lý câu hỏi theo môn học, tìm kiếm nhanh theo nội dung và theo dõi trạng thái
+                    câu hỏi đã dùng trong đề hoặc đã có sinh viên làm bài.
+                </p>
+                <div class="feature-chips">
+                    <span class="soft-chip"><i class="bi bi-search me-1" aria-hidden="true"></i>Tìm kiếm theo môn</span>
+                    <span class="soft-chip"><i class="bi bi-ui-checks me-1" aria-hidden="true"></i>4 phương án trả lời</span>
+                    <span class="soft-chip"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Khóa sửa khi đã thi</span>
+                </div>
+                <div class="card-action">
+                    <a th:href="@{/lecturer/questions}" class="btn btn-primary">
+                        Mở ngân hàng câu hỏi <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </section>
+        </div>
+        <div class="col-lg-6">
+            <section class="card dashboard-card">
+                <div class="dashboard-card-head">
+                    <div>
+                        <span class="page-kicker">Tổ chức thi</span>
+                        <h2>Quản lý kỳ thi</h2>
+                    </div>
+                    <span class="dashboard-icon" aria-hidden="true"><i class="bi bi-file-earmark-text"></i></span>
+                </div>
+                <p>
+                    Tạo kỳ thi với số lượng câu hỏi, thời lượng và khung giờ mở đề; giao cho các lớp
+                    tham gia và theo dõi trạng thái kỳ thi trong suốt thời gian diễn ra.
+                </p>
+                <div class="feature-chips">
+                    <span class="soft-chip"><i class="bi bi-shuffle me-1" aria-hidden="true"></i>Đề ngẫu nhiên</span>
+                    <span class="soft-chip"><i class="bi bi-people me-1" aria-hidden="true"></i>Giao theo lớp</span>
+                    <span class="soft-chip"><i class="bi bi-sliders me-1" aria-hidden="true"></i>Cấu hình thời gian</span>
+                </div>
+                <div class="card-action">
+                    <a th:href="@{/lecturer/exams}" class="btn btn-primary">
+                        Mở quản lý kỳ thi <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="card process-card h-100">
+                <div class="process-card-header">
+                    <h2>Quy trình tạo kỳ thi</h2>
+                    <span>Ba bước cơ bản</span>
+                </div>
+                <ol class="process-grid">
+                    <li class="process-step">
+                        <span class="step-number">1</span>
+                        <div>
+                            <strong>Soạn câu hỏi</strong>
+                            <span class="step-desc">Thêm câu hỏi vào ngân hàng theo từng môn học.</span>
+                        </div>
+                    </li>
+                    <li class="process-step">
+                        <span class="step-number">2</span>
+                        <div>
+                            <strong>Tạo kỳ thi</strong>
+                            <span class="step-desc">Chọn môn, số câu, thời lượng và khung giờ mở đề.</span>
+                        </div>
+                    </li>
+                    <li class="process-step">
+                        <span class="step-number">3</span>
+                        <div>
+                            <strong>Giao lớp &amp; theo dõi</strong>
+                            <span class="step-desc">Chọn lớp tham gia và theo dõi trạng thái kỳ thi.</span>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+        </div>
+        <div class="col-lg-5">
+            <section class="card tips-card h-100">
+                <h2><i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Lưu ý khi tổ chức thi</h2>
+                <ul class="tips-list">
+                    <li>
+                        <span class="tip-icon" aria-hidden="true"><i class="bi bi-clock"></i></span>
+                        <div>
+                            <strong>Khung giờ hợp lý</strong>
+                            <span class="tip-desc">Đảm bảo thời lượng làm bài không vượt quá thời gian mở đề.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="tip-icon is-amber" aria-hidden="true"><i class="bi bi-people"></i></span>
+                        <div>
+                            <strong>Chọn đúng lớp</strong>
+                            <span class="tip-desc">Chỉ sinh viên thuộc lớp được giao mới thấy kỳ thi trong danh sách.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="tip-icon is-green" aria-hidden="true"><i class="bi bi-lock"></i></span>
+                        <div>
+                            <strong>Lưu ý khi đã có lượt thi</strong>
+                            <span class="tip-desc">Kỳ thi đã có sinh viên làm bài sẽ được khóa chỉnh sửa để giữ tính công bằng.</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </div>
 </div>
 </body>
 </html>

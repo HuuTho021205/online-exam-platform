@@ -5,68 +5,114 @@
     <title th:text="${pageTitle}">Form câu hỏi</title>
 </head>
 <body>
-<div id="question-form" class="mx-auto" style="max-width: 820px;">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0" th:text="${pageTitle}">Thêm câu hỏi</h2>
-        <a th:href="@{/lecturer/questions}" class="btn btn-outline-secondary btn-sm">
-            Quay lại
+<div id="question-form" class="form-page">
+    <div class="page-heading">
+        <div>
+            <span class="page-kicker">
+                <i class="bi bi-patch-question" aria-hidden="true"></i>Câu hỏi
+            </span>
+            <h1 class="page-title" th:text="${pageTitle}">Thêm câu hỏi</h1>
+            <p class="page-description mb-0">Soạn nội dung và các lựa chọn trả lời cho câu hỏi.</p>
+        </div>
+        <a th:href="@{/lecturer/questions}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại
         </a>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
+    <div class="card form-card">
+        <div class="card-body">
             <form th:action="@{${actionForm}}" th:object="${questionRequest}" method="post">
-                <div class="alert alert-info" th:if="*{hasAttempts}">
-                    Câu hỏi này đã có lượt làm bài của sinh viên nên chỉ được xem, không thể chỉnh sửa.
+                <div class="alert alert-info d-flex align-items-start gap-2" th:if="*{hasAttempts}">
+                    <i class="bi bi-info-circle mt-1" aria-hidden="true"></i>
+                    <span>Câu hỏi này đã có lượt làm bài của sinh viên nên chỉ được xem, không thể chỉnh sửa.</span>
                 </div>
-                <div class="alert alert-warning" th:if="*{inExam && !hasAttempts}">
-                    Câu hỏi đã nằm trong kỳ thi, không được phép thay đổi môn học.
+                <div class="alert alert-warning d-flex align-items-start gap-2" th:if="*{inExam && !hasAttempts}">
+                    <i class="bi bi-exclamation-triangle mt-1" aria-hidden="true"></i>
+                    <span>Câu hỏi đã nằm trong kỳ thi, không được phép thay đổi môn học.</span>
                 </div>
                 <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
                     <p class="mb-0" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
                 </div>
-                <div class="mb-3">
-                    <label for="content" class="form-label">Nội dung câu hỏi</label>
-                    <textarea id="content" th:field="*{content}" rows="3" class="form-control"
-                              th:readonly="*{hasAttempts}"
-                              th:classappend="${#fields.hasErrors('content')} ? 'is-invalid'"></textarea>
-                    <div class="invalid-feedback" th:errors="*{content}"></div>
-                </div>
-                <div class="mb-3">
-                    <label for="subjectId" class="form-label">Môn học</label>
-                    <select id="subjectId" th:field="*{subjectId}" class="form-select"
-                            th:disabled="*{inExam || hasAttempts}"
-                            th:classappend="${#fields.hasErrors('subjectId')} ? 'is-invalid'">
-                        <option value="">-- Chọn môn học --</option>
-                        <option th:each="s : ${subjects}" th:value="${s.subjectId}" th:text="${s.subjectName}"></option>
-                    </select>
-                    <input type="hidden" th:if="*{inExam && !hasAttempts}" th:field="*{subjectId}">
-                    <div class="invalid-feedback" th:errors="*{subjectId}"></div>
-                </div>
-                <div class="text-danger small mb-2" th:if="${#fields.hasErrors('options')}" th:errors="*{options}"></div>
-                <div class="mb-3" th:each="i : ${#numbers.sequence(0, 3)}"
-                     th:with="letter=${#strings.substring('ABCD', i, i + 1)}">
-                    <div class="input-group">
-                        <span class="input-group-text">
-                            <input type="radio" class="form-check-input mt-0"
-                                   th:field="*{correctOption}"
-                                   th:value="${letter}"
-                                   th:disabled="*{hasAttempts}">
-                            <span class="ms-2" th:text="${letter}"></span>
-                        </span>
-                        <input type="text" class="form-control"
-                               th:field="*{options[__${i}__]}"
-                               th:readonly="*{hasAttempts}"
-                               th:classappend="${#fields.hasErrors('options[__${i}__]')} ? 'is-invalid'">
+
+                <div class="form-section">
+                    <div class="form-section-head">
+                        <span class="form-section-icon" aria-hidden="true"><i class="bi bi-text-paragraph"></i></span>
+                        <div>
+                            <h2>Nội dung câu hỏi</h2>
+                            <p>Nhập nội dung câu hỏi và chọn môn học tương ứng.</p>
+                        </div>
                     </div>
-                    <div class="text-danger small" th:if="${#fields.hasErrors('options[__${i}__]')}"
-                         th:errors="*{options[__${i}__]}"></div>
+
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Nội dung câu hỏi</label>
+                        <textarea id="content" th:field="*{content}" rows="4" class="form-control"
+                                  placeholder="Nhập nội dung câu hỏi..."
+                                  th:readonly="*{hasAttempts}"
+                                  th:classappend="${#fields.hasErrors('content')} ? 'is-invalid'"></textarea>
+                        <div class="invalid-feedback" th:errors="*{content}"></div>
+                    </div>
+
+                    <div class="mb-0">
+                        <label for="subjectId" class="form-label">Môn học</label>
+                        <select id="subjectId" th:field="*{subjectId}" class="form-select"
+                                th:disabled="*{inExam || hasAttempts}"
+                                th:classappend="${#fields.hasErrors('subjectId')} ? 'is-invalid'">
+                            <option value="">-- Chọn môn học --</option>
+                            <option th:each="s : ${subjects}" th:value="${s.subjectId}" th:text="${s.subjectName}"></option>
+                        </select>
+                        <input type="hidden" th:if="*{inExam && !hasAttempts}" th:field="*{subjectId}">
+                        <div class="invalid-feedback" th:errors="*{subjectId}"></div>
+                    </div>
                 </div>
 
-                <div class="text-danger small mb-3" th:if="${#fields.hasErrors('correctOption')}" th:errors="*{correctOption}"></div>
+                <div class="form-section">
+                    <div class="form-section-head">
+                        <span class="form-section-icon" aria-hidden="true"><i class="bi bi-ui-checks"></i></span>
+                        <div>
+                            <h2>Phương án trả lời</h2>
+                            <p>Nhập nội dung cho cả bốn phương án và chọn đáp án đúng.</p>
+                        </div>
+                    </div>
 
-                <button type="submit" class="btn btn-primary" th:unless="*{hasAttempts}">Lưu</button>
-                <a th:href="@{/lecturer/questions}" class="btn btn-outline-secondary">Quay lại</a>
+                    <div class="text-danger small mb-2" th:if="${#fields.hasErrors('options')}" th:errors="*{options}"></div>
+
+                    <div class="option-editor-list">
+                        <div class="option-editor" th:each="i : ${#numbers.sequence(0, 3)}"
+                             th:with="letter=${#strings.substring('ABCD', i, i + 1)}">
+                            <span class="option-letter-badge" th:text="${letter}">A</span>
+                            <div class="option-fields">
+                                <input type="text" class="form-control option-input"
+                                       th:field="*{options[__${i}__]}"
+                                       th:placeholder="|Nội dung phương án ${letter}|"
+                                       th:readonly="*{hasAttempts}"
+                                       th:attr="aria-label=|Nội dung phương án ${letter}|"
+                                       th:classappend="${#fields.hasErrors('options[__${i}__]')} ? 'is-invalid'">
+                                <div class="text-danger small" th:if="${#fields.hasErrors('options[__${i}__]')}"
+                                     th:errors="*{options[__${i}__]}"></div>
+                                <label class="option-correct-toggle">
+                                    <input type="radio" class="form-check-input"
+                                           th:field="*{correctOption}"
+                                           th:value="${letter}"
+                                           th:disabled="*{hasAttempts}"
+                                           th:attr="aria-label=|Đánh dấu phương án ${letter} là đáp án đúng|">
+                                    <span>Đánh dấu là đáp án đúng</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-danger small mt-2" th:if="${#fields.hasErrors('correctOption')}" th:errors="*{correctOption}"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:unless="*{hasAttempts}">
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu câu hỏi
+                    </button>
+                    <a th:href="@{/lecturer/questions}" class="btn btn-outline-secondary">Quay lại</a>
+                    <span th:if="*{hasAttempts}" class="text-muted small ms-auto">
+                        <i class="bi bi-eye me-1" aria-hidden="true"></i>Chế độ chỉ xem
+                    </span>
+                </div>
             </form>
         </div>
     </div>

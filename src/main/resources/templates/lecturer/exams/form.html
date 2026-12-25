@@ -5,124 +5,174 @@
     <title th:text="${pageTitle}">Form kỳ thi</title>
 </head>
 <body>
-<div id="exam-form" class="mx-auto" style="max-width: 820px;">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="mb-0" th:text="${pageTitle}">Tạo kỳ thi mới</h2>
-        <a th:href="@{/lecturer/exams}" class="btn btn-outline-secondary btn-sm">
-            Quay lại
+<div id="exam-form" class="form-page">
+    <div class="page-heading">
+        <div>
+            <span class="page-kicker">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i>Kỳ thi
+            </span>
+            <h1 class="page-title" th:text="${pageTitle}">Tạo kỳ thi mới</h1>
+            <p class="page-description mb-0">Cấu hình nội dung, thời gian và lớp tham gia.</p>
+        </div>
+        <a th:href="@{/lecturer/exams}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại
         </a>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
+    <div class="card form-card">
+        <div class="card-body">
             <form th:action="@{${actionForm}}" th:object="${examRequest}" method="post">
-                <div class="alert alert-info" th:if="*{hasAttempts}">
-                    Kỳ thi này đã có lượt làm bài của sinh viên nên chỉ được xem, không thể chỉnh sửa.
+                <div class="alert alert-info d-flex align-items-start gap-2" th:if="*{hasAttempts}">
+                    <i class="bi bi-info-circle mt-1" aria-hidden="true"></i>
+                    <span>Kỳ thi này đã có lượt làm bài của sinh viên nên chỉ được xem, không thể chỉnh sửa.</span>
                 </div>
 
                 <div class="alert alert-danger" th:if="${#fields.hasGlobalErrors()}">
                     <p class="mb-0" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
                 </div>
-                <div class="mb-3">
-                    <label for="examName" class="form-label">Tên kỳ thi <span class="text-danger">*</span></label>
-                    <input type="text" id="examName" th:field="*{examName}" class="form-control"
-                           placeholder="Ví dụ: Kiểm tra giữa kỳ Lập trình Java"
-                           th:readonly="*{hasAttempts}"
-                           th:classappend="${#fields.hasErrors('examName')} ? 'is-invalid'">
-                    <div class="invalid-feedback" th:errors="*{examName}"></div>
-                </div>
-                <div class="mb-3">
-                    <label for="subjectId" class="form-label">Môn học <span class="text-danger">*</span></label>
-                    <select id="subjectId" th:field="*{subjectId}" class="form-select"
-                            th:disabled="*{hasAttempts}"
-                            th:classappend="${#fields.hasErrors('subjectId')} ? 'is-invalid'">
-                        <option value="">-- Chọn môn học --</option>
-                        <option th:each="s : ${subjects}"
-                                th:value="${s.subjectId}"
-                                th:text="${s.subjectName + ' (' + s.questionCount + ' câu)'}">
-                        </option>
-                    </select>
-                    <div class="invalid-feedback" th:errors="*{subjectId}"></div>
-                </div>
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label for="questionCount" class="form-label">Số lượng câu hỏi <span class="text-danger">*</span></label>
-                        <input type="number" id="questionCount" th:field="*{questionCount}"
-                               min="1" max="100" class="form-control"
-                               placeholder="Ví dụ: 30"
-                               th:readonly="*{hasAttempts}"
-                               th:classappend="${#fields.hasErrors('questionCount')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{questionCount}"></div>
+
+                <div class="form-section">
+                    <div class="form-section-head">
+                        <span class="form-section-icon" aria-hidden="true"><i class="bi bi-info-circle"></i></span>
+                        <div>
+                            <h2>Thông tin kỳ thi</h2>
+                            <p>Tên kỳ thi hiển thị với sinh viên và môn học dùng để sinh đề.</p>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <label for="durationMinutes" class="form-label">Thời lượng làm bài (phút) <span class="text-danger">*</span></label>
-                        <input type="number" id="durationMinutes" th:field="*{durationMinutes}"
-                               min="1" max="600" class="form-control"
-                               placeholder="Ví dụ: 45"
+
+                    <div class="mb-3">
+                        <label for="examName" class="form-label">
+                            Tên kỳ thi <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                        <input type="text" id="examName" th:field="*{examName}" class="form-control"
+                               placeholder="Ví dụ: Kiểm tra giữa kỳ Lập trình Java"
                                th:readonly="*{hasAttempts}"
-                               th:classappend="${#fields.hasErrors('durationMinutes')} ? 'is-invalid'">
-                        <div class="invalid-feedback" th:errors="*{durationMinutes}"></div>
+                               th:classappend="${#fields.hasErrors('examName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{examName}"></div>
+                    </div>
+
+                    <div class="mb-0">
+                        <label for="subjectId" class="form-label">
+                            Môn học <span class="required-mark" aria-hidden="true">*</span>
+                        </label>
+                        <select id="subjectId" th:field="*{subjectId}" class="form-select"
+                                th:disabled="*{hasAttempts}"
+                                th:classappend="${#fields.hasErrors('subjectId')} ? 'is-invalid'">
+                            <option value="">-- Chọn môn học --</option>
+                            <option th:each="s : ${subjects}"
+                                    th:value="${s.subjectId}"
+                                    th:text="${s.subjectName + ' (' + s.questionCount + ' câu)'}">
+                            </option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{subjectId}"></div>
                     </div>
                 </div>
 
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label for="startTime" class="form-label">Thời gian bắt đầu <span class="text-danger">*</span></label>
-                        <input type="datetime-local" id="startTime" name="startTime"
-                               th:value="${examRequest.startTime != null ? #temporals.format(examRequest.startTime, 'yyyy-MM-dd''T''HH:mm') : ''}"
-                               class="form-control"
-                               th:readonly="*{hasAttempts}"
-                               th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid'">
-                        <div class="form-text" th:if="${examRequest.startTime != null}"
-                             th:text="'Định dạng VN: ' + ${#temporals.format(examRequest.startTime, 'dd/MM/yyyy HH:mm')}"></div>
-                        <div class="invalid-feedback" th:errors="*{startTime}"></div>
+                <div class="form-section">
+                    <div class="form-section-head">
+                        <span class="form-section-icon" aria-hidden="true"><i class="bi bi-calendar3"></i></span>
+                        <div>
+                            <h2>Lịch và thời lượng</h2>
+                            <p>Thiết lập số câu, thời gian làm bài và khung giờ mở đề.</p>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <label for="endTime" class="form-label">Thời gian kết thúc <span class="text-danger">*</span></label>
-                        <input type="datetime-local" id="endTime" name="endTime"
-                               th:value="${examRequest.endTime != null ? #temporals.format(examRequest.endTime, 'yyyy-MM-dd''T''HH:mm') : ''}"
-                               class="form-control"
-                               th:readonly="*{hasAttempts}"
-                               th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid'">
-                        <div class="form-text" th:if="${examRequest.endTime != null}"
-                             th:text="'Định dạng VN: ' + ${#temporals.format(examRequest.endTime, 'dd/MM/yyyy HH:mm')}"></div>
-                        <div class="invalid-feedback" th:errors="*{endTime}"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="questionCount" class="form-label">
+                                Số lượng câu hỏi <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <input type="number" id="questionCount" th:field="*{questionCount}"
+                                   min="1" max="100" class="form-control"
+                                   placeholder="Ví dụ: 30"
+                                   th:readonly="*{hasAttempts}"
+                                   th:classappend="${#fields.hasErrors('questionCount')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{questionCount}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="durationMinutes" class="form-label">
+                                Thời lượng làm bài (phút) <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <input type="number" id="durationMinutes" th:field="*{durationMinutes}"
+                                   min="1" max="600" class="form-control"
+                                   placeholder="Ví dụ: 45"
+                                   th:readonly="*{hasAttempts}"
+                                   th:classappend="${#fields.hasErrors('durationMinutes')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{durationMinutes}"></div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="startTime" class="form-label">
+                                Thời gian bắt đầu <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <input type="datetime-local" id="startTime" name="startTime"
+                                   th:value="${examRequest.startTime != null ? #temporals.format(examRequest.startTime, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                   class="form-control"
+                                   th:readonly="*{hasAttempts}"
+                                   th:classappend="${#fields.hasErrors('startTime')} ? 'is-invalid'">
+                            <div class="form-text" th:if="${examRequest.startTime != null}"
+                                 th:text="'Định dạng VN: ' + ${#temporals.format(examRequest.startTime, 'dd/MM/yyyy HH:mm')}"></div>
+                            <div class="invalid-feedback" th:errors="*{startTime}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="endTime" class="form-label">
+                                Thời gian kết thúc <span class="required-mark" aria-hidden="true">*</span>
+                            </label>
+                            <input type="datetime-local" id="endTime" name="endTime"
+                                   th:value="${examRequest.endTime != null ? #temporals.format(examRequest.endTime, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                   class="form-control"
+                                   th:readonly="*{hasAttempts}"
+                                   th:classappend="${#fields.hasErrors('endTime')} ? 'is-invalid'">
+                            <div class="form-text" th:if="${examRequest.endTime != null}"
+                                 th:text="'Định dạng VN: ' + ${#temporals.format(examRequest.endTime, 'dd/MM/yyyy HH:mm')}"></div>
+                            <div class="invalid-feedback" th:errors="*{endTime}"></div>
+                        </div>
                     </div>
                 </div>
-                <div class="mb-4">
-                    <label class="form-label d-block">Lớp học áp dụng <span class="text-danger">*</span></label>
-                    <div class="border rounded p-3 bg-light"
-                         th:classappend="${#fields.hasErrors('classroomIds')} ? 'border-danger'">
-                        <div class="text-muted small" th:if="${#lists.isEmpty(classrooms)}">
-                            Chưa có lớp học nào trong hệ thống.
+
+                <div class="form-section">
+                    <div class="form-section-head">
+                        <span class="form-section-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                        <div>
+                            <h2>Lớp học áp dụng <span class="required-mark" aria-hidden="true">*</span></h2>
+                            <p>Chọn các lớp sẽ được giao kỳ thi này.</p>
                         </div>
-                        <div class="row g-2" th:unless="${#lists.isEmpty(classrooms)}">
-                            <div class="col-md-4 col-sm-6" th:each="cls : ${classrooms}">
-                                <div class="form-check">
-                                    <input class="form-check-input"
-                                           type="checkbox"
-                                           name="classroomIds"
-                                           th:id="${'cls_' + cls.classId}"
-                                           th:value="${cls.classId}"
-                                           th:checked="${examRequest.classroomIds != null && #lists.contains(examRequest.classroomIds, cls.classId)}"
-                                           th:disabled="*{hasAttempts}">
-                                    <label class="form-check-label"
-                                           th:for="${'cls_' + cls.classId}"
-                                           th:text="${cls.className}">
-                                        CNTT-K46A
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
+                    </div>
+
+                    <div class="text-muted small mb-2" th:if="${#lists.isEmpty(classrooms)}">
+                        Chưa có lớp học nào trong hệ thống.
+                    </div>
+                    <div class="class-options"
+                         th:unless="${#lists.isEmpty(classrooms)}"
+                         th:classappend="${#fields.hasErrors('classroomIds')} ? 'has-error'">
+                        <label class="class-option"
+                               th:each="cls : ${classrooms}"
+                               th:for="${'cls_' + cls.classId}">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="classroomIds"
+                                   th:id="${'cls_' + cls.classId}"
+                                   th:value="${cls.classId}"
+                                   th:checked="${examRequest.classroomIds != null && #lists.contains(examRequest.classroomIds, cls.classId)}"
+                                   th:disabled="*{hasAttempts}">
+                            <span class="form-check-label" th:text="${cls.className}">CNTT-K46A</span>
+                        </label>
                     </div>
                     <div class="text-danger small mt-1"
                          th:if="${#fields.hasErrors('classroomIds')}"
                          th:errors="*{classroomIds}"></div>
                 </div>
 
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary" th:unless="*{hasAttempts}">Lưu</button>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:unless="*{hasAttempts}">
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>Lưu kỳ thi
+                    </button>
                     <a th:href="@{/lecturer/exams}" class="btn btn-outline-secondary">Quay lại</a>
+                    <span th:if="*{hasAttempts}" class="text-muted small ms-auto">
+                        <i class="bi bi-eye me-1" aria-hidden="true"></i>Chế độ chỉ xem
+                    </span>
                 </div>
             </form>
         </div>
