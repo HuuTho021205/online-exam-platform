@@ -1,12 +1,7 @@
 package com.onlineexam.platform.service.implement;
 
 import com.onlineexam.platform.dto.*;
-import com.onlineexam.platform.entity.Classroom;
-import com.onlineexam.platform.entity.Exam;
-import com.onlineexam.platform.entity.ExamQuestion;
-import com.onlineexam.platform.entity.Question;
-import com.onlineexam.platform.entity.Subject;
-import com.onlineexam.platform.entity.User;
+import com.onlineexam.platform.entity.*;
 import com.onlineexam.platform.exception.BusinessRuleException;
 import com.onlineexam.platform.exception.ResourceNotFoundException;
 import com.onlineexam.platform.repository.*;
@@ -86,6 +81,43 @@ public class ExamServiceImpl implements ExamService {
             response.setHasAttempts(attemptedExamIds.contains(id));
             return response;
         });
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StudentExamListResponse getExamsForStudent(Long studentId) {
+        User student = userRepository.findById(studentId)
+                .orElseThrow(() -> new ResourceNotFoundException("User", "userId", studentId));
+        Classroom classroom = student.getClassroom();
+        if (classroom == null) {
+            return new StudentExamListResponse(null, List.of());
+        }
+
+        List<Exam> exams = examRepository.findByClassroomId(classroom.getClassroomId());
+        if (exams.isEmpty()) {
+            return new StudentExamListResponse(classroom.getClassName(), List.of());
+        }
+
+        List<Long> examIds = exams.stream().map(Exam::getExamId).toList();
+        Map<Long, ExamAttemptStatus> attemptStatusesByExamId = new HashMap<>();
+        for (Object[] row : examAttemptRepository.findAttemptStatusesByStudent(studentId, examIds)) {
+            long examId = ((Number) row[0]).longValue();
+            attemptStatusesByExamId.put(examId, (ExamAttemptStatus) row[1]);
+        }
+
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<StudentExamResponse> responses = exams.stream()
+                .map(exam -> new StudentExamResponse(
+                        exam.getExamId(),
+                        exam.getExamName(),
+                        exam.getSubject().getSubjectName(),
+                        exam.getStartTime(),
+                        exam.getEndTime(),
+                        exam.getDurationMinutes(),
+                        ExamTimeStatus.resolve(exam.getStartTime(), exam.getEndTime(), now),
+                        attemptStatusesByExamId.get(exam.getExamId())))
+                .toList();
+        return new StudentExamListResponse(classroom.getClassName(), responses);
     }
 
     @Override

@@ -23,4 +23,14 @@ public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> 
     WHERE ea.exam.examId IN :examIds
     """)
     Set<Long> findAttemptedExamIds(@Param("examIds") List<Long> examIds);
+
+    @Query("""
+            SELECT ea.exam.examId, ea.status
+            FROM ExamAttempt ea
+            WHERE ea.student.userId = :studentId
+              AND ea.exam.examId IN :examIds
+            """)
+    List<Object[]> findAttemptStatusesByStudent(
+            @Param("studentId") Long studentId,
+            @Param("examIds") List<Long> examIds);
 }
