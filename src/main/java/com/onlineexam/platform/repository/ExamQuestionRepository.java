@@ -27,4 +27,6 @@ public interface ExamQuestionRepository extends JpaRepository<ExamQuestion, Long
 
     int countByExam_ExamId(Long examExamId);
     void deleteByExam_ExamId(Long examExamId);
+    List<ExamQuestion> findByExam_ExamIdOrderByQuestionOrderAsc(Long examId);
+    boolean existsByExam_ExamIdAndQuestion_QuestionId(Long examId, Long questionId);
 }

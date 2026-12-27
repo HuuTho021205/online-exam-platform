@@ -35,4 +35,5 @@ public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> 
             @Param("studentId") Long studentId,
             @Param("examIds") List<Long> examIds);
     Optional<ExamAttempt> findByExam_ExamIdAndStudent_UserId(Long examId, Long studentId);
+    Optional<ExamAttempt> findByExamAttemptIdAndStudent_UserId(Long examAttemptId, Long studentId);
 }
