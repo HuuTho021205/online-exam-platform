@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(title='Làm bài thi', content=~{:: #student-attempt-take})}">
+<head>
+    <title>Làm bài thi</title>
+</head>
+<body>
+<div id="student-attempt-take" class="attempt-page">
+    <div class="page-heading attempt-heading">
+        <div>
+            <span class="page-kicker">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i>Phòng thi
+            </span>
+            <h1 class="page-title" th:text="${examAttempt.examName}">Tên kỳ thi</h1>
+            <p class="page-description mb-0">
+                Bắt đầu lúc
+                <span th:text="${#temporals.format(examAttempt.startedAt, 'HH:mm dd/MM/yyyy')}">08:00 01/01/2026</span>
+                · Hạn nộp
+                <span th:text="${#temporals.format(examAttempt.deadlineAt, 'HH:mm dd/MM/yyyy')}">09:00 01/01/2026</span>
+            </p>
+        </div>
+        <a th:href="@{/student/exams}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Danh sách kỳ thi
+        </a>
+    </div>
+
+    <form id="attemptForm" class="attempt-form" novalidate autocomplete="off"
+          th:attr="data-attempt-id=${examAttempt.examAttemptId},
+                   data-attempt-status=${examAttempt.examAttemptStatus},
+                   data-remaining-seconds=${examAttempt.remainingSeconds},
+                   data-countdown-url=@{/student/attempts/{id}/countdown(id=${examAttempt.examAttemptId})},
+                   data-answers-url=@{/api/attempts/{id}/answers(id=${examAttempt.examAttemptId})},
+                   data-csrf-token=${_csrf.token},
+                   data-csrf-header=${_csrf.headerName}">
+        <div class="attempt-toolbar" data-attempt-toolbar>
+            <div class="attempt-toolbar-main">
+                <div class="attempt-timer" role="timer">
+                    <span class="attempt-timer-label">
+                        <i class="bi bi-stopwatch" aria-hidden="true"></i> Còn lại
+                    </span>
+                    <span class="attempt-timer-value" data-countdown>--:--:--</span>
+                </div>
+                <div class="attempt-progress" aria-live="polite">
+                    Đã làm <strong data-answered-count>0</strong>/<span data-total-count>0</span> câu
+                </div>
+                <button type="submit" class="btn btn-primary attempt-submit-button" data-submit-attempt>
+                    <i class="bi bi-send-check me-1" aria-hidden="true"></i>Nộp bài
+                </button>
+            </div>
+            <div class="attempt-grid-wrap">
+                <div class="attempt-grid-legend" aria-hidden="true">
+                    <span><span class="attempt-legend-dot is-answered"></span>Đã làm</span>
+                    <span><span class="attempt-legend-dot is-unanswered"></span>Chưa làm</span>
+                </div>
+                <nav class="attempt-question-grid" aria-label="Bảng số câu hỏi" data-question-grid>
+                    <button type="button" th:each="question : ${examAttempt.attemptQuestionResponse}"
+                            class="attempt-grid-button"
+                            th:classappend="${question.selectedChoiceId != null ? 'is-answered' : 'is-unanswered'}"
+                            th:data-question-target="'question-' + ${question.questionId}"
+                            th:data-question-id="${question.questionId}"
+                            th:text="${question.displayOrder}">1</button>
+                </nav>
+            </div>
+        </div>
+
+        <div class="attempt-question-list">
+            <article th:each="question : ${examAttempt.attemptQuestionResponse}"
+                     class="card attempt-question-card"
+                     th:id="'question-' + ${question.questionId}"
+                     th:data-question-id="${question.questionId}">
+                <div class="card-body">
+                    <div class="attempt-question-head">
+                        <span class="attempt-question-number" th:text="|Câu ${question.displayOrder}|">Câu 1</span>
+                        <div class="attempt-save-state">
+                            <span class="attempt-save-status" data-save-status aria-live="polite"
+                                  th:text="${question.selectedChoiceId != null ? 'Đã lưu' : ''}"></span>
+                            <button type="button" class="attempt-retry-button" data-retry-save hidden>Thử lại</button>
+                        </div>
+                    </div>
+                    <p class="attempt-question-content" th:text="${question.content}">Nội dung câu hỏi</p>
+                    <div class="attempt-choices">
+                        <label class="attempt-choice" th:each="choice : ${question.choices}"
+                               th:for="'choice-' + ${choice.choiceId}">
+                            <input class="form-check-input attempt-choice-input" type="radio"
+                                   autocomplete="off"
+                                   th:id="'choice-' + ${choice.choiceId}"
+                                   th:name="'question-' + ${question.questionId}"
+                                   th:value="${choice.choiceId}"
+                                   th:checked="${question.selectedChoiceId != null and question.selectedChoiceId == choice.choiceId}">
+                            <span class="attempt-choice-content" th:text="${choice.content}">Nội dung đáp án</span>
+                        </label>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </form>
+
+    <div class="modal fade" id="submitAttemptModal" tabindex="-1" aria-labelledby="submitAttemptTitle"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="submitAttemptTitle">Xác nhận nộp bài</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="submitAttemptMessage" data-submit-message>Bạn có chắc chắn muốn nộp bài không?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" data-confirm-submit>Nộp bài</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/attempt-take.js}" defer></script>
+</div>
+</body>
+</html>
