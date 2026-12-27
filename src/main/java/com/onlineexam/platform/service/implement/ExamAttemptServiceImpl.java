@@ -86,6 +86,7 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
     public ExamAttemptResponse getExamAttempt(Long examAttemptId, Long studentId) {
         ExamAttempt examAttempt = examAttemptRepository.findByExamAttemptIdAndStudent_UserId(examAttemptId, studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("ExamAttempt", "ExamAttemptId", examAttemptId));
+        autoSubmitIfExpired(examAttempt, LocalDateTime.now(clock));
         List<ExamQuestion> examQuestions = examQuestionRepository.findByExam_ExamIdOrderByQuestionOrderAsc(examAttempt.getExam().getExamId());
         List<Long> questionIds = examQuestions.stream()
                 .map(eq -> eq.getQuestion().getQuestionId())
@@ -131,6 +132,7 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
     public AttemptRemainingTimeResponse getRemainingTime(Long examAttemptId, Long studentId) {
         ExamAttempt examAttempt = examAttemptRepository.findByExamAttemptIdAndStudent_UserId(examAttemptId, studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("ExamAttempt", "ExamAttemptId", examAttemptId));
+        autoSubmitIfExpired(examAttempt, LocalDateTime.now(clock));
         return new AttemptRemainingTimeResponse(
                 calculateRemainingSeconds(examAttempt),
                 examAttempt.getStatus());
@@ -174,6 +176,18 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
             attemptAnswerWriter.upsert(examAttemptId, questionId, choiceId);
         }
         return new AttemptAnswerResponse(questionId, choiceId);
+    }
+
+    private void autoSubmitIfExpired(ExamAttempt examAttempt, LocalDateTime now) {
+        if (examAttempt.getStatus() != ExamAttemptStatus.IN_PROGRESS) {
+            return;
+        }
+        LocalDateTime deadlineAt = examAttempt.getDeadlineAt();
+        if (deadlineAt == null || now.isBefore(deadlineAt)) {
+            return;
+        }
+        examAttempt.setStatus(ExamAttemptStatus.SUBMITTED);
+        examAttempt.setSubmittedAt(deadlineAt);
     }
 
     private long calculateRemainingSeconds(ExamAttempt examAttempt) {

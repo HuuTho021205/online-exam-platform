@@ -84,7 +84,7 @@ public class ExamServiceImpl implements ExamService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public StudentExamListResponse getExamsForStudent(Long studentId) {
         User student = userRepository.findById(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "userId", studentId));
@@ -98,6 +98,10 @@ public class ExamServiceImpl implements ExamService {
             return new StudentExamListResponse(classroom.getClassName(), List.of(), 0, 0, 0, 0, 0);
         }
 
+        LocalDateTime now = LocalDateTime.now(clock);
+        examAttemptRepository.markExpiredAttemptsSubmitted(
+                studentId, ExamAttemptStatus.IN_PROGRESS, ExamAttemptStatus.SUBMITTED, now);
+
         List<Long> examIds = exams.stream().map(Exam::getExamId).toList();
         Map<Long, ExamAttemptStatus> attemptStatusesByExamId = new HashMap<>();
         for (Object[] row : examAttemptRepository.findAttemptStatusesByStudent(studentId, examIds)) {
@@ -105,7 +109,6 @@ public class ExamServiceImpl implements ExamService {
             attemptStatusesByExamId.put(examId, (ExamAttemptStatus) row[1]);
         }
 
-        LocalDateTime now = LocalDateTime.now(clock);
         List<StudentExamResponse> responses = exams.stream()
                 .map(exam -> new StudentExamResponse(
                         exam.getExamId(),

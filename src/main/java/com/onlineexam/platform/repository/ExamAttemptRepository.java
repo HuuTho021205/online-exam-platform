@@ -1,15 +1,33 @@
 package com.onlineexam.platform.repository;
 
 import com.onlineexam.platform.entity.ExamAttempt;
+import com.onlineexam.platform.entity.ExamAttemptStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> {
+    @Modifying(flushAutomatically = true)
+    @Query("""
+            UPDATE ExamAttempt ea
+            SET ea.status = :submittedStatus,
+                ea.submittedAt = ea.deadlineAt
+            WHERE ea.student.userId = :studentId
+              AND ea.status = :inProgressStatus
+              AND ea.deadlineAt <= :now
+            """)
+    int markExpiredAttemptsSubmitted(
+            @Param("studentId") Long studentId,
+            @Param("inProgressStatus") ExamAttemptStatus inProgressStatus,
+            @Param("submittedStatus") ExamAttemptStatus submittedStatus,
+            @Param("now") LocalDateTime now);
+
     @Query("""
             SELECT COUNT(ea) > 0
             FROM ExamAttempt ea
