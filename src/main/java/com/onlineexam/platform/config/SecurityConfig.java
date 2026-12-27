@@ -26,6 +26,7 @@ public class SecurityConfig {
                                 .requestMatchers("/admin/**").hasRole(UserRole.ADMIN.name())
                                 .requestMatchers("/lecturer/**").hasRole(UserRole.LECTURER.name())
                                 .requestMatchers("/student/**").hasRole(UserRole.STUDENT.name())
+                                .requestMatchers("/api/attempts/**").hasRole(UserRole.STUDENT.name())
                                 .anyRequest().authenticated()
                 ).formLogin(form -> form.loginPage("/login")
                         .defaultSuccessUrl("/", true)

@@ -1,16 +1,20 @@
 package com.onlineexam.platform.service.implement;
 
+import com.onlineexam.platform.dto.AttemptAnswerRequest;
+import com.onlineexam.platform.dto.AttemptAnswerResponse;
 import com.onlineexam.platform.dto.AttemptChoiceResponse;
 import com.onlineexam.platform.dto.AttemptQuestionResponse;
 import com.onlineexam.platform.dto.AttemptRemainingTimeResponse;
 import com.onlineexam.platform.dto.ExamAttemptResponse;
 import com.onlineexam.platform.entity.*;
+import com.onlineexam.platform.exception.ApiException;
 import com.onlineexam.platform.exception.BusinessRuleException;
 import com.onlineexam.platform.exception.ResourceNotFoundException;
 import com.onlineexam.platform.repository.*;
 import com.onlineexam.platform.service.ExamAttemptService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +33,7 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
     private final ExamQuestionRepository examQuestionRepository;
     private final ChoiceRepository choiceRepository;
     private final AttemptAnswerRepository attemptAnswerRepository;
+    private final AttemptAnswerWriter attemptAnswerWriter;
     private final ExamAttemptCreator examAttemptCreator;
     private final Clock clock;
 
@@ -129,6 +134,46 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
         return new AttemptRemainingTimeResponse(
                 calculateRemainingSeconds(examAttempt),
                 examAttempt.getStatus());
+    }
+
+    @Override
+    public AttemptAnswerResponse saveAnswer(Long examAttemptId, Long studentId, AttemptAnswerRequest request) {
+        if (request == null || request.getQuestionId() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Thiếu mã câu hỏi");
+        }
+        Long questionId = request.getQuestionId();
+        ExamAttempt examAttempt = examAttemptRepository.findByExamAttemptIdAndStudent_UserId(examAttemptId, studentId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND, "ATTEMPT_NOT_FOUND", "Không tìm thấy lượt làm bài"));
+
+        if (examAttempt.getStatus() != ExamAttemptStatus.IN_PROGRESS) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT, "ATTEMPT_NOT_IN_PROGRESS", "Lượt làm bài không còn ở trạng thái đang làm");
+        }
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (examAttempt.getDeadlineAt() == null || !now.isBefore(examAttempt.getDeadlineAt())) {
+            throw new ApiException(HttpStatus.CONFLICT, "ATTEMPT_EXPIRED", "Thời gian làm bài đã kết thúc");
+        }
+        Long examId = examAttempt.getExam().getExamId();
+        if (!examQuestionRepository.existsByExam_ExamIdAndQuestion_QuestionId(examId, questionId)) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST, "QUESTION_NOT_IN_EXAM", "Câu hỏi không thuộc đề thi của lượt làm bài");
+        }
+
+        Long choiceId = request.getChoiceId();
+        if (choiceId == null) {
+            attemptAnswerWriter.delete(examAttemptId, questionId);
+            return new AttemptAnswerResponse(questionId, null);
+        }
+        if (!choiceRepository.existsByChoiceIdAndQuestion_QuestionId(choiceId, questionId)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "CHOICE_NOT_IN_QUESTION", "Đáp án không thuộc câu hỏi");
+        }
+        try {
+            attemptAnswerWriter.upsert(examAttemptId, questionId, choiceId);
+        } catch (DataIntegrityViolationException ex) {
+            attemptAnswerWriter.upsert(examAttemptId, questionId, choiceId);
+        }
+        return new AttemptAnswerResponse(questionId, choiceId);
     }
 
     private long calculateRemainingSeconds(ExamAttempt examAttempt) {
