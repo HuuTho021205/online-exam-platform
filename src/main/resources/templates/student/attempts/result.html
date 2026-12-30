@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(title='Kết quả bài thi', content=~{:: #student-attempt-result})}">
+<head>
+    <title>Kết quả bài thi</title>
+</head>
+<body>
+<div id="student-attempt-result" class="attempt-page">
+    <div class="page-heading attempt-heading">
+        <div>
+            <span class="page-kicker">
+                <i class="bi bi-clipboard-data" aria-hidden="true"></i>Kết quả bài thi
+            </span>
+            <h1 class="page-title" th:text="${result.examName}">Tên kỳ thi</h1>
+            <p class="page-description mb-0">
+                Bắt đầu lúc
+                <span th:text="${#temporals.format(result.startedAt, 'HH:mm dd/MM/yyyy')}">08:00 01/01/2026</span>
+                · Nộp lúc
+                <span th:text="${#temporals.format(result.submittedAt, 'HH:mm dd/MM/yyyy')}">09:00 01/01/2026</span>
+            </p>
+        </div>
+        <a th:href="@{/student/exams}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Danh sách kỳ thi
+        </a>
+    </div>
+
+    <section class="card result-summary">
+        <div class="card-body">
+            <div class="result-score-block">
+                <span class="result-score-label">Điểm bài thi</span>
+                <strong class="result-score-value"
+                        th:text="${result.score != null ? #numbers.formatDecimal(result.score, 1, 2) : '0,00'}">
+                    8,50
+                </strong>
+                <span class="result-score-scale">Thang điểm 10</span>
+            </div>
+
+            <div class="result-summary-meta">
+                <div class="result-meta-item">
+                    <span class="result-meta-label">Tổng số câu hỏi</span>
+                    <strong th:text="${#lists.size(result.questions)}">10</strong>
+                </div>
+                <div class="result-meta-item">
+                    <span class="result-meta-label">Hình thức</span>
+                    <strong>Trắc nghiệm</strong>
+                </div>
+            </div>
+
+            <div class="result-legend" aria-label="Chú thích màu đáp án">
+                <span class="result-legend-item is-correct">
+                    <span class="result-legend-dot" aria-hidden="true"></span>Đáp án đúng
+                </span>
+                <span class="result-legend-item is-wrong">
+                    <span class="result-legend-dot" aria-hidden="true"></span>Đáp án bạn chọn sai
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <div th:if="${#lists.isEmpty(result.questions)}" class="empty-state">
+        <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-patch-question"></i></span>
+        <h2 class="empty-state-title">Bài thi không có câu hỏi nào</h2>
+        <p>Không có câu hỏi nào được ghi nhận trong lượt làm bài này.</p>
+    </div>
+
+    <div class="attempt-question-list" th:if="${!#lists.isEmpty(result.questions)}">
+        <article class="card attempt-question-card result-question-card"
+                 th:each="question : ${result.questions}">
+            <div class="card-body">
+                <div class="attempt-question-head">
+                    <span class="attempt-question-number" th:text="|Câu ${question.displayOrder}|">Câu 1</span>
+                    <span th:if="${question.selectedChoiceId == null}" class="status-pill is-todo">
+                        <span class="dot" aria-hidden="true"></span>Chưa trả lời
+                    </span>
+                    <span th:if="${question.selectedChoiceId != null and #sets.contains(result.correctChoiceIds, question.selectedChoiceId)}"
+                          class="status-pill is-correct">
+                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>Đúng
+                    </span>
+                    <span th:if="${question.selectedChoiceId != null and !#sets.contains(result.correctChoiceIds, question.selectedChoiceId)}"
+                          class="status-pill is-wrong">
+                        <i class="bi bi-x-circle-fill" aria-hidden="true"></i>Sai
+                    </span>
+                </div>
+
+                <p class="attempt-question-content" th:text="${question.content}">Nội dung câu hỏi</p>
+
+                <div class="attempt-choices result-choices">
+                    <div class="attempt-choice result-choice"
+                         th:each="choice : ${question.choices}"
+                         th:classappend="${#sets.contains(result.correctChoiceIds, choice.choiceId)
+                                 ? 'is-correct'
+                                 : (question.selectedChoiceId != null and question.selectedChoiceId == choice.choiceId
+                                    ? 'is-wrong' : '')}">
+                        <span class="result-choice-icon" aria-hidden="true">
+                            <i th:if="${#sets.contains(result.correctChoiceIds, choice.choiceId)}"
+                               class="bi bi-check-lg"></i>
+                            <i th:if="${!#sets.contains(result.correctChoiceIds, choice.choiceId)
+                                    and question.selectedChoiceId != null
+                                    and question.selectedChoiceId == choice.choiceId}"
+                               class="bi bi-x-lg"></i>
+                        </span>
+                        <span class="attempt-choice-content" th:text="${choice.content}">Nội dung đáp án</span>
+                        <span class="result-choice-tags">
+                            <span th:if="${#sets.contains(result.correctChoiceIds, choice.choiceId)
+                                    and question.selectedChoiceId != null
+                                    and question.selectedChoiceId == choice.choiceId}"
+                                  class="result-choice-label is-correct">Bạn đã chọn · Đúng</span>
+                            <span th:if="${#sets.contains(result.correctChoiceIds, choice.choiceId)
+                                    and (question.selectedChoiceId == null
+                                    or question.selectedChoiceId != choice.choiceId)}"
+                                  class="result-choice-label is-correct">Đáp án đúng</span>
+                            <span th:if="${!#sets.contains(result.correctChoiceIds, choice.choiceId)
+                                    and question.selectedChoiceId != null
+                                    and question.selectedChoiceId == choice.choiceId}"
+                                  class="result-choice-label is-wrong">Bạn đã chọn · Sai</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</div>
+</body>
+</html>

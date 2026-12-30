@@ -24,12 +24,15 @@
         </a>
     </div>
 
-    <form id="attemptForm" class="attempt-form" novalidate autocomplete="off"
+    <form id="attemptForm" class="attempt-form" method="post"
+          th:action="@{/student/attempts/{id}/submit(id=${examAttempt.examAttemptId})}"
+          novalidate autocomplete="off"
           th:attr="data-attempt-id=${examAttempt.examAttemptId},
                    data-attempt-status=${examAttempt.examAttemptStatus},
                    data-remaining-seconds=${examAttempt.remainingSeconds},
                    data-countdown-url=@{/student/attempts/{id}/countdown(id=${examAttempt.examAttemptId})},
                    data-answers-url=@{/api/attempts/{id}/answers(id=${examAttempt.examAttemptId})},
+                   data-submitted-url=@{/student/attempts/{id}/submitted(id=${examAttempt.examAttemptId})},
                    data-csrf-token=${_csrf.token},
                    data-csrf-header=${_csrf.headerName}">
         <div class="attempt-toolbar" data-attempt-toolbar>

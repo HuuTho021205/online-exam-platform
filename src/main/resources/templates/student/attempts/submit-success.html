@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(title='Nộp bài thành công', content=~{:: #student-attempt-submit-success})}">
+<head>
+    <title>Nộp bài thành công</title>
+</head>
+<body>
+<div id="student-attempt-submit-success" class="attempt-page attempt-feedback-page">
+    <section class="card attempt-feedback-card">
+        <div class="card-body">
+            <span class="attempt-feedback-icon is-success" aria-hidden="true">
+                <i class="bi bi-check2-circle"></i>
+            </span>
+            <span class="page-kicker">
+                <i class="bi bi-send-check" aria-hidden="true"></i>Hoàn tất bài thi
+            </span>
+            <h1 class="page-title">Nộp bài thành công</h1>
+            <p class="page-description">
+                Bài làm của bạn đã được ghi nhận và chấm điểm ngay trên hệ thống.
+                Hãy xem lại kết quả chi tiết khi thời gian làm bài đã kết thúc.
+            </p>
+
+            <dl class="attempt-feedback-meta">
+                <div>
+                    <dt><i class="bi bi-clock-history" aria-hidden="true"></i>Thời điểm nộp</dt>
+                    <dd th:text="${result.submittedAt != null
+                            ? #temporals.format(result.submittedAt, 'HH:mm dd/MM/yyyy')
+                            : 'Đã ghi nhận'}">09:00 01/01/2026</dd>
+                </div>
+                <div>
+                    <dt><i class="bi bi-hash" aria-hidden="true"></i>Mã lượt làm bài</dt>
+                    <dd th:text="${result.examAttemptId}">15</dd>
+                </div>
+            </dl>
+
+            <div class="attempt-feedback-actions">
+                <a th:href="@{/student/attempts/{id}/result(id=${result.examAttemptId})}"
+                   class="btn btn-primary btn-lg">
+                    <i class="bi bi-clipboard-data me-1" aria-hidden="true"></i>Xem kết quả bài làm
+                </a>
+                <a th:href="@{/student/exams}" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Về danh sách kỳ thi
+                </a>
+            </div>
+
+            <p class="attempt-feedback-note">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                Kết quả chi tiết chỉ được phép xem sau khi hết thời gian làm bài.
+            </p>
+        </div>
+    </section>
+</div>
+</body>
+</html>
