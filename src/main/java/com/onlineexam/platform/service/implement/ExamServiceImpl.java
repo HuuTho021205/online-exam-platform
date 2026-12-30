@@ -30,6 +30,7 @@ public class ExamServiceImpl implements ExamService {
     private final SubjectRepository subjectRepository;
     private final QuestionRepository questionRepository;
     private final ExamQuestionRepository examQuestionRepository;
+    private final ExamAttemptFinalizer examAttemptFinalizer;
     private final Clock clock;
     private final ExamAttemptRepository examAttemptRepository;
 
@@ -86,7 +87,7 @@ public class ExamServiceImpl implements ExamService {
     @Override
     @Transactional
     public StudentExamListResponse getExamsForStudent(Long studentId) {
-        User student = userRepository.findById(studentId)
+        User student = userRepository.findWithClassroomByUserId(studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "userId", studentId));
         Classroom classroom = student.getClassroom();
         if (classroom == null) {
@@ -99,8 +100,11 @@ public class ExamServiceImpl implements ExamService {
         }
 
         LocalDateTime now = LocalDateTime.now(clock);
-        examAttemptRepository.markExpiredAttemptsSubmitted(
-                studentId, ExamAttemptStatus.IN_PROGRESS, ExamAttemptStatus.SUBMITTED, now);
+        List<Long> expiredAttemptIds = examAttemptRepository.findExpiredAttemptIds(
+                studentId, ExamAttemptStatus.IN_PROGRESS, now);
+        for (Long attemptId : expiredAttemptIds) {
+            examAttemptFinalizer.finalizeAttempt(attemptId, studentId);
+        }
 
         List<Long> examIds = exams.stream().map(Exam::getExamId).toList();
         Map<Long, ExamAttemptStatus> attemptStatusesByExamId = new HashMap<>();
@@ -150,7 +154,7 @@ public class ExamServiceImpl implements ExamService {
     @Override
     @Transactional(readOnly = true)
     public ExamDetailResponse getExamDetailById(Long examId, Long lecturerId) {
-        Exam exam = examRepository.findDetailById(examId,lecturerId)
+        Exam exam = examRepository.findDetailById(examId, lecturerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Exam", "examId", examId));
         List<ExamQuestion> examQuestions = examQuestionRepository.findByExamIdWithQuestion(exam.getExamId());
         List<ExamQuestionResponse> questionResponses = examQuestions.stream()
@@ -170,7 +174,7 @@ public class ExamServiceImpl implements ExamService {
         examDetailResponse.setStartTime(exam.getStartTime());
         examDetailResponse.setEndTime(exam.getEndTime());
         examDetailResponse.setQuestionCount(questionResponses.size());
-        examDetailResponse.setStatus(ExamTimeStatus.resolve(exam.getStartTime(), exam.getEndTime(),now));
+        examDetailResponse.setStatus(ExamTimeStatus.resolve(exam.getStartTime(), exam.getEndTime(), now));
         examDetailResponse.setHasAttempts(examAttemptRepository.existsByExam_ExamId(exam.getExamId()));
         examDetailResponse.setQuestionOrders(questionResponses);
         return examDetailResponse;
@@ -191,9 +195,10 @@ public class ExamServiceImpl implements ExamService {
         exam.setEndTime(examRequest.getEndTime());
         exam.setDurationMinutes(examRequest.getDurationMinutes());
         Exam savedExam = examRepository.save(exam);
-       generateAndSaveExamQuestions(savedExam, input.subject().getSubjectId(), input.requestedCount());
+        generateAndSaveExamQuestions(savedExam, input.subject().getSubjectId(), input.requestedCount());
         return savedExam.getExamId();
     }
+
     private ValidatedExamInput validateAndPrepareExamInput(ExamRequest examRequest) {
         String examName = examRequest.getExamName() == null ? "" : examRequest.getExamName().trim();
         if (examName.isEmpty()) {
@@ -244,6 +249,7 @@ public class ExamServiceImpl implements ExamService {
         }
         examQuestionRepository.saveAll(examQuestions);
     }
+
     @Override
     @Transactional
     public void updateExam(Long examId, ExamRequest examRequest, Long lecturerId) {
@@ -282,7 +288,7 @@ public class ExamServiceImpl implements ExamService {
     public void deleteExam(Long examId, Long lecturerId) {
         Exam exam = examRepository.findByExamIdAndLecturer_UserId(examId, lecturerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Exam", "examId", examId));
-        if (examAttemptRepository.existsByExam_ExamId(examId)){
+        if (examAttemptRepository.existsByExam_ExamId(examId)) {
             throw new BusinessRuleException("Exam already has attempts: examId=" + examId,
                     "Kỳ thi đã có lượt làm bài của sinh viên, không thể xóa");
         }

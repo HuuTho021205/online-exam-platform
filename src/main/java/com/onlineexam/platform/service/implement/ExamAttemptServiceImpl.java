@@ -1,11 +1,6 @@
 package com.onlineexam.platform.service.implement;
 
-import com.onlineexam.platform.dto.AttemptAnswerRequest;
-import com.onlineexam.platform.dto.AttemptAnswerResponse;
-import com.onlineexam.platform.dto.AttemptChoiceResponse;
-import com.onlineexam.platform.dto.AttemptQuestionResponse;
-import com.onlineexam.platform.dto.AttemptRemainingTimeResponse;
-import com.onlineexam.platform.dto.ExamAttemptResponse;
+import com.onlineexam.platform.dto.*;
 import com.onlineexam.platform.entity.*;
 import com.onlineexam.platform.exception.ApiException;
 import com.onlineexam.platform.exception.BusinessRuleException;
@@ -35,20 +30,21 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
     private final AttemptAnswerRepository attemptAnswerRepository;
     private final AttemptAnswerWriter attemptAnswerWriter;
     private final ExamAttemptCreator examAttemptCreator;
+    private final ExamAttemptFinalizer examAttemptFinalizer;
     private final Clock clock;
 
     @Override
     public Long startOrResumeAttempt(Long examId, Long studentId) {
         Exam exam = examRepository.findById(examId)
-                .orElseThrow(()-> new ResourceNotFoundException("Exam", "examId",examId));
+                .orElseThrow(() -> new ResourceNotFoundException("Exam", "examId", examId));
         User student = userRepository.findWithClassroomByUserId(studentId)
-                .orElseThrow(()-> new ResourceNotFoundException("Student", "studentId",studentId));
+                .orElseThrow(() -> new ResourceNotFoundException("Student", "studentId", studentId));
         Classroom classroom = student.getClassroom();
-        if(classroom == null){
-            throw new BusinessRuleException("Student have not class","Sinh viên chưa có lớp");
+        if (classroom == null) {
+            throw new BusinessRuleException("Student have not class", "Sinh viên chưa có lớp");
         }
-        if(!examRepository.existsByExamIdAndClasses_ClassroomId(exam.getExamId(), classroom.getClassroomId())){
-            throw new BusinessRuleException("Exam not for this class","Kì thi không dành cho sinh viên thuộc lớp " + classroom.getClassName());
+        if (!examRepository.existsByExamIdAndClasses_ClassroomId(exam.getExamId(), classroom.getClassroomId())) {
+            throw new BusinessRuleException("Exam not for this class", "Kì thi không dành cho sinh viên thuộc lớp " + classroom.getClassName());
         }
         Optional<ExamAttempt> existingAttempt = examAttemptRepository.findByExam_ExamIdAndStudent_UserId(examId, studentId);
         if (existingAttempt.isPresent()) {
@@ -62,8 +58,8 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
         }
         LocalDateTime endByDuration = now.plusMinutes(exam.getDurationMinutes());
         LocalDateTime deadlineAt = endByDuration.isBefore(exam.getEndTime()) ? endByDuration : exam.getEndTime();
-        if (Duration.between(now, deadlineAt).toSeconds() < 60){
-            throw new BusinessRuleException("Time is under 1 minute, cannot enter exam","Thời gian còn lại dưới 1 phút, không thể vào thi");
+        if (Duration.between(now, deadlineAt).toSeconds() < 60) {
+            throw new BusinessRuleException("Time is under 1 minute, cannot enter exam", "Thời gian còn lại dưới 1 phút, không thể vào thi");
         }
         try {
             return examAttemptCreator.create(examId, studentId, now, deadlineAt);
@@ -86,7 +82,7 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
     public ExamAttemptResponse getExamAttempt(Long examAttemptId, Long studentId) {
         ExamAttempt examAttempt = examAttemptRepository.findByExamAttemptIdAndStudent_UserId(examAttemptId, studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("ExamAttempt", "ExamAttemptId", examAttemptId));
-        autoSubmitIfExpired(examAttempt, LocalDateTime.now(clock));
+        ExamAttemptStatus status = autoSubmitIfExpired(examAttempt, studentId, LocalDateTime.now(clock));
         List<ExamQuestion> examQuestions = examQuestionRepository.findByExam_ExamIdOrderByQuestionOrderAsc(examAttempt.getExam().getExamId());
         List<Long> questionIds = examQuestions.stream()
                 .map(eq -> eq.getQuestion().getQuestionId())
@@ -102,40 +98,20 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
                         aa -> aa.getChoice().getChoiceId()
                 ));
 
-        Random random = new Random(examAttemptId);
-        Collections.shuffle(examQuestions, random);
-        List<AttemptQuestionResponse> questionResponses = new ArrayList<>(examQuestions.size());
-        for (int i = 0; i < examQuestions.size(); i++) {
-            Question question = examQuestions.get(i).getQuestion();
-            Long questionId = question.getQuestionId();
-            List<Choice> questionChoices = new ArrayList<>(choicesMap.getOrDefault(questionId, List.of()));
-            Collections.shuffle(questionChoices, random);
-            List<AttemptChoiceResponse> choiceResponses = questionChoices.stream()
-                    .map(c -> new AttemptChoiceResponse(c.getChoiceId(), c.getContent()))
-                    .toList();
+        List<AttemptQuestionResponse> questionResponses =
+                buildShuffledQuestions(examAttemptId, examQuestions, choicesMap, attemptChoices);
 
-            AttemptQuestionResponse attemptQuestionResponse = new AttemptQuestionResponse();
-            attemptQuestionResponse.setQuestionId(questionId);
-            attemptQuestionResponse.setDisplayOrder(i + 1);
-            attemptQuestionResponse.setContent(question.getContent());
-            attemptQuestionResponse.setSelectedChoiceId(attemptChoices.get(questionId));
-            attemptQuestionResponse.setChoices(choiceResponses);
-
-            questionResponses.add(attemptQuestionResponse);
-        }
-
-        return buildExamAttemptResponse(examAttempt, questionResponses);
+        return buildExamAttemptResponse(examAttempt, questionResponses, status);
     }
 
-    @Transactional
     @Override
     public AttemptRemainingTimeResponse getRemainingTime(Long examAttemptId, Long studentId) {
         ExamAttempt examAttempt = examAttemptRepository.findByExamAttemptIdAndStudent_UserId(examAttemptId, studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("ExamAttempt", "ExamAttemptId", examAttemptId));
-        autoSubmitIfExpired(examAttempt, LocalDateTime.now(clock));
+        ExamAttemptStatus status = autoSubmitIfExpired(examAttempt, studentId, LocalDateTime.now(clock));
         return new AttemptRemainingTimeResponse(
-                calculateRemainingSeconds(examAttempt),
-                examAttempt.getStatus());
+                calculateRemainingSeconds(examAttempt, status),
+                status);
     }
 
     @Override
@@ -178,20 +154,123 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
         return new AttemptAnswerResponse(questionId, choiceId);
     }
 
-    private void autoSubmitIfExpired(ExamAttempt examAttempt, LocalDateTime now) {
+    @Override
+    public AttemptSubmitResponse submitAttempt(Long attemptId, Long studentId) {
+        return examAttemptFinalizer.finalizeAttempt(attemptId, studentId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AttemptSubmitResponse getSubmittedAttempt(Long attemptId, Long studentId) {
+        ExamAttempt examAttempt = examAttemptRepository.findByExamAttemptIdAndStudent_UserId(attemptId, studentId)
+                .orElseThrow(() -> new ResourceNotFoundException("ExamAttempt", "examAttemptId", attemptId));
+        if (examAttempt.getStatus() != ExamAttemptStatus.SUBMITTED) {
+            throw new BusinessRuleException("Attempt is not submitted yet", "Lượt làm bài chưa được nộp");
+        }
+        return new AttemptSubmitResponse(
+                examAttempt.getExamAttemptId(),
+                examAttempt.getScore(),
+                examAttempt.getSubmittedAt()
+        );
+    }
+
+    @Override
+    @Transactional
+    public AttemptResultResponse getAttemptResult(Long attemptId, Long studentId) {
+        ExamAttempt examAttempt = examAttemptRepository.findByExamAttemptIdAndStudent_UserId(attemptId, studentId)
+                .orElseThrow(() -> new ResourceNotFoundException("ExamAttempt", "examAttemptId", attemptId));
+        LocalDateTime now = LocalDateTime.now(clock);
+        ExamAttemptStatus status = autoSubmitIfExpired(examAttempt, studentId, now);
+        if (status != ExamAttemptStatus.SUBMITTED) {
+            throw new BusinessRuleException("Attempt is not submitted yet", "Lượt làm bài chưa được nộp");
+        }
+        if (examAttempt.getDeadlineAt() != null && now.isBefore(examAttempt.getDeadlineAt())) {
+            throw new BusinessRuleException(
+                    "Attempt result is not available before deadline",
+                    "Kết quả chỉ được xem sau khi hết thời gian làm bài");
+        }
+
+        List<ExamQuestion> examQuestions = examQuestionRepository
+                .findByExam_ExamIdOrderByQuestionOrderAsc(examAttempt.getExam().getExamId());
+        List<Long> questionIds = examQuestions.stream()
+                .map(eq -> eq.getQuestion().getQuestionId())
+                .toList();
+        List<Choice> allChoices = questionIds.isEmpty()
+                ? List.of()
+                : choiceRepository.findByQuestion_QuestionIdInOrderByChoiceIdAsc(questionIds);
+        Map<Long, List<Choice>> choicesMap = allChoices.stream()
+                .collect(Collectors.groupingBy(choice -> choice.getQuestion().getQuestionId()));
+        Set<Long> correctChoiceIds = allChoices.stream()
+                .filter(Choice::isCorrect)
+                .map(Choice::getChoiceId)
+                .collect(Collectors.toSet());
+        Map<Long, Long> attemptChoices = attemptAnswerRepository.findByExamAttempt_ExamAttemptId(attemptId)
+                .stream()
+                .filter(aa -> aa.getChoice() != null)
+                .collect(Collectors.toMap(
+                        aa -> aa.getQuestion().getQuestionId(),
+                        aa -> aa.getChoice().getChoiceId()
+                ));
+
+        List<AttemptQuestionResponse> questionResponses =
+                buildShuffledQuestions(attemptId, examQuestions, choicesMap, attemptChoices);
+
+        return new AttemptResultResponse(
+                examAttempt.getExamAttemptId(),
+                examAttempt.getExam().getExamId(),
+                examAttempt.getExam().getExamName(),
+                examAttempt.getScore(),
+                examAttempt.getStartedAt(),
+                examAttempt.getSubmittedAt(),
+                questionResponses,
+                correctChoiceIds);
+    }
+
+    private List<AttemptQuestionResponse> buildShuffledQuestions(
+            Long examAttemptId,
+            List<ExamQuestion> examQuestions,
+            Map<Long, List<Choice>> choicesMap,
+            Map<Long, Long> attemptChoices
+    ) {
+        List<ExamQuestion> shuffledQuestions = new ArrayList<>(examQuestions);
+        Random random = new Random(examAttemptId);
+        Collections.shuffle(shuffledQuestions, random);
+        List<AttemptQuestionResponse> questionResponses = new ArrayList<>(shuffledQuestions.size());
+        for (int i = 0; i < shuffledQuestions.size(); i++) {
+            Question question = shuffledQuestions.get(i).getQuestion();
+            Long questionId = question.getQuestionId();
+            List<Choice> questionChoices = new ArrayList<>(choicesMap.getOrDefault(questionId, List.of()));
+            Collections.shuffle(questionChoices, random);
+            List<AttemptChoiceResponse> choiceResponses = questionChoices.stream()
+                    .map(c -> new AttemptChoiceResponse(c.getChoiceId(), c.getContent()))
+                    .toList();
+
+            AttemptQuestionResponse attemptQuestionResponse = new AttemptQuestionResponse();
+            attemptQuestionResponse.setQuestionId(questionId);
+            attemptQuestionResponse.setDisplayOrder(i + 1);
+            attemptQuestionResponse.setContent(question.getContent());
+            attemptQuestionResponse.setSelectedChoiceId(attemptChoices.get(questionId));
+            attemptQuestionResponse.setChoices(choiceResponses);
+
+            questionResponses.add(attemptQuestionResponse);
+        }
+        return questionResponses;
+    }
+
+    private ExamAttemptStatus autoSubmitIfExpired(ExamAttempt examAttempt, Long studentId, LocalDateTime now) {
         if (examAttempt.getStatus() != ExamAttemptStatus.IN_PROGRESS) {
-            return;
+            return examAttempt.getStatus();
         }
         LocalDateTime deadlineAt = examAttempt.getDeadlineAt();
         if (deadlineAt == null || now.isBefore(deadlineAt)) {
-            return;
+            return examAttempt.getStatus();
         }
-        examAttempt.setStatus(ExamAttemptStatus.SUBMITTED);
-        examAttempt.setSubmittedAt(deadlineAt);
+        examAttemptFinalizer.finalizeAttempt(examAttempt.getExamAttemptId(), studentId);
+        return ExamAttemptStatus.SUBMITTED;
     }
 
-    private long calculateRemainingSeconds(ExamAttempt examAttempt) {
-        if (examAttempt.getStatus() == ExamAttemptStatus.SUBMITTED) {
+    private long calculateRemainingSeconds(ExamAttempt examAttempt, ExamAttemptStatus status) {
+        if (status == ExamAttemptStatus.SUBMITTED) {
             return 0L;
         }
         LocalDateTime deadlineAt = examAttempt.getDeadlineAt();
@@ -204,7 +283,8 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
 
     private ExamAttemptResponse buildExamAttemptResponse(
             ExamAttempt examAttempt,
-            List<AttemptQuestionResponse> questionResponses
+            List<AttemptQuestionResponse> questionResponses,
+            ExamAttemptStatus status
     ) {
         ExamAttemptResponse response = new ExamAttemptResponse();
         response.setExamAttemptId(examAttempt.getExamAttemptId());
@@ -212,8 +292,8 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
         response.setExamName(examAttempt.getExam().getExamName());
         response.setStartedAt(examAttempt.getStartedAt());
         response.setDeadlineAt(examAttempt.getDeadlineAt());
-        response.setRemainingSeconds(calculateRemainingSeconds(examAttempt));
-        response.setExamAttemptStatus(examAttempt.getStatus());
+        response.setRemainingSeconds(calculateRemainingSeconds(examAttempt, status));
+        response.setExamAttemptStatus(status);
         response.setAttemptQuestionResponse(questionResponses);
         return response;
     }
