@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const answersUrl = form.getAttribute('data-answers-url');
     const countdownUrl = form.getAttribute('data-countdown-url');
+    const submittedUrl = form.getAttribute('data-submitted-url');
     const csrfToken = form.getAttribute('data-csrf-token');
     const csrfHeader = form.getAttribute('data-csrf-header');
 
@@ -30,6 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let attemptLocked = false;
     let submitted = false;
     let autoSubmitted = false;
+    let redirectingToSubmitted = false;
 
     const gridButtonByQuestionId = new Map();
     gridButtons.forEach(function (button) {
@@ -299,6 +301,28 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function submitAttemptForm() {
+        if (typeof form.submit === 'function') {
+            form.submit();
+            return;
+        }
+        if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+        }
+    }
+
+    function redirectToSubmitted() {
+        if (!submittedUrl || redirectingToSubmitted) {
+            return;
+        }
+        redirectingToSubmitted = true;
+        if (window.location && typeof window.location.assign === 'function') {
+            window.location.assign(submittedUrl);
+        } else if (window.location) {
+            window.location.href = submittedUrl;
+        }
+    }
+
     function performSubmit(auto) {
         if (submitted) {
             return;
@@ -316,6 +340,7 @@ document.addEventListener('DOMContentLoaded', function () {
             bubbles: true,
             detail: { auto: auto }
         }));
+        submitAttemptForm();
     }
 
     function triggerAutoSubmit() {
@@ -442,6 +467,7 @@ document.addEventListener('DOMContentLoaded', function () {
             stopSync();
             clearAllDebounceTimers();
             lockInputs();
+            redirectToSubmitted();
             return;
         }
         attemptStatus = status;
@@ -624,6 +650,7 @@ document.addEventListener('DOMContentLoaded', function () {
         attemptLocked = true;
         renderCountdown(0);
         lockInputs();
+        redirectToSubmitted();
     } else {
         startCountdown();
         startSync();
