@@ -15,7 +15,7 @@
             </span>
             <h1>Xin chào, <span sec:authentication="principal.fullName">Quản trị viên</span></h1>
             <p>
-                Quản lý tài khoản, ngành học, lớp học và môn học trên một màn hình. Chọn phân hệ
+                Quản lý tài khoản, ngành học, lớp học, môn học và câu hỏi trên một màn hình. Chọn phân hệ
                 bên dưới để bắt đầu cập nhật dữ liệu hệ thống.
             </p>
             <div class="welcome-actions">
@@ -32,8 +32,8 @@
         </div>
     </section>
 
-    <div class="row g-3 g-lg-4 dashboard-section">
-        <div class="col-12 col-sm-6 col-xl-3">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 g-lg-4 dashboard-section">
+        <div class="col">
             <a th:href="@{/admin/users}" class="admin-module-card">
                 <div class="admin-module-top">
                     <div>
@@ -48,7 +48,7 @@
                 </span>
             </a>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col">
             <a th:href="@{/admin/majors}" class="admin-module-card">
                 <div class="admin-module-top">
                     <div>
@@ -63,7 +63,7 @@
                 </span>
             </a>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col">
             <a th:href="@{/admin/classrooms}" class="admin-module-card">
                 <div class="admin-module-top">
                     <div>
@@ -78,7 +78,7 @@
                 </span>
             </a>
         </div>
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col">
             <a th:href="@{/admin/subjects}" class="admin-module-card">
                 <div class="admin-module-top">
                     <div>
@@ -90,6 +90,23 @@
                 <p>Môn học dùng cho ngân hàng câu hỏi, kỳ thi và chương trình đào tạo.</p>
                 <span class="admin-module-link">
                     Quản lý môn học <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </span>
+            </a>
+        </div>
+        <div class="col">
+            <a th:href="@{/admin/subjects}" class="admin-module-card">
+                <div class="admin-module-top">
+                    <div>
+                        <div class="admin-module-label">Câu hỏi</div>
+                        <div class="admin-module-value" th:text="${totalQuestions ?: 0}">0</div>
+                    </div>
+                    <span class="admin-module-icon is-success" aria-hidden="true">
+                        <i class="bi bi-patch-question-fill"></i>
+                    </span>
+                </div>
+                <p>Tổng số câu hỏi trong ngân hàng đề của toàn hệ thống.</p>
+                <span class="admin-module-link">
+                    Xem môn học <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </span>
             </a>
         </div>

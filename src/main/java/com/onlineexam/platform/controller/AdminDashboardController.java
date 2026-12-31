@@ -2,6 +2,7 @@ package com.onlineexam.platform.controller;
 
 import com.onlineexam.platform.repository.ClassroomRepository;
 import com.onlineexam.platform.repository.MajorRepository;
+import com.onlineexam.platform.repository.QuestionRepository;
 import com.onlineexam.platform.repository.SubjectRepository;
 import com.onlineexam.platform.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +20,7 @@ public class AdminDashboardController {
     private final MajorRepository majorRepository;
     private final ClassroomRepository classroomRepository;
     private final SubjectRepository subjectRepository;
+    private final QuestionRepository questionRepository;
 
     @GetMapping({"", "/dashboard"})
     public String dashboard(Model model) {
@@ -26,6 +28,7 @@ public class AdminDashboardController {
         model.addAttribute("totalMajors", majorRepository.count());
         model.addAttribute("totalClassrooms", classroomRepository.count());
         model.addAttribute("totalSubjects", subjectRepository.count());
+        model.addAttribute("totalQuestions", questionRepository.count());
         return "admin/dashboard";
     }
 }
