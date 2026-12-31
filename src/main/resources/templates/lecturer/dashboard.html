@@ -31,6 +31,129 @@
         </div>
     </section>
 
+    <div class="row g-3 exam-stats">
+        <div class="col-md-6">
+            <div class="stat-card">
+                <span class="stat-icon" aria-hidden="true"><i class="bi bi-file-earmark-text"></i></span>
+                <div>
+                    <div class="stat-label">Kỳ thi của tôi</div>
+                    <div class="stat-value" th:text="${totalExams}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="stat-card">
+                <span class="stat-icon is-success" aria-hidden="true"><i class="bi bi-clock-history"></i></span>
+                <div>
+                    <div class="stat-label">Kỳ thi gần đây</div>
+                    <div class="stat-value" th:text="${#lists.size(recentExams)}">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="card exam-table-card dashboard-section">
+        <div class="exam-table-toolbar">
+            <div>
+                <h2><i class="bi bi-clock-history me-1" aria-hidden="true"></i>Kỳ thi gần đây</h2>
+                <p>Các kỳ thi mới nhất do bạn tạo, sắp xếp theo thời gian mở đề.</p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="count-badge">
+                    <i class="bi bi-collection" aria-hidden="true"></i>
+                    Tổng <span th:text="${totalExams}">0</span> kỳ thi
+                </span>
+                <a th:href="@{/lecturer/exams}" class="btn btn-sm btn-outline-primary">
+                    Xem tất cả
+                </a>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(recentExams)}" class="p-3">
+            <div class="empty-state">
+                <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-calendar2-x"></i></span>
+                <h2 class="empty-state-title">Bạn chưa tạo kỳ thi nào</h2>
+                <p>Nhấn “Tạo kỳ thi” để bắt đầu cấu hình kỳ thi đầu tiên của bạn.</p>
+                <div class="empty-state-actions">
+                    <a th:href="@{/lecturer/exams/new}" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tạo kỳ thi
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(recentExams)}" class="table-responsive exam-table-responsive">
+            <table class="table table-hover align-middle mb-0 exam-table table-card-responsive">
+                <thead>
+                <tr>
+                    <th scope="col" style="width: 58px;">STT</th>
+                    <th scope="col">Tên kỳ thi</th>
+                    <th scope="col">Môn học</th>
+                    <th scope="col" style="width: 190px;">Thời gian mở đề</th>
+                    <th scope="col" class="text-center" style="width: 130px;">Trạng thái</th>
+                    <th scope="col" class="text-end" style="width: 190px;">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="exam, iterStat : ${recentExams}">
+                    <td data-label="STT">
+                        <span class="exam-index" th:text="${iterStat.count}">1</span>
+                    </td>
+                    <td data-label="Tên kỳ thi">
+                        <a th:href="@{/lecturer/exams/{id}(id=${exam.examId})}"
+                           class="exam-title-link"
+                           th:text="${exam.examName}">Kiểm tra giữa kỳ</a>
+                        <div th:if="${exam.hasAttempts}" class="row-note">
+                            <i class="bi bi-people-fill" aria-hidden="true"></i>Đã có sinh viên làm bài
+                        </div>
+                    </td>
+                    <td data-label="Môn học">
+                        <span class="exam-subject">
+                            <i class="bi bi-book" aria-hidden="true"></i>
+                            <span th:text="${exam.subjectName}">Lập trình Java</span>
+                        </span>
+                    </td>
+                    <td data-label="Thời gian mở đề">
+                        <div class="exam-time">
+                            <div class="time-row">
+                                <span class="time-label">Mở</span>
+                                <span th:text="${#temporals.format(exam.startTime, 'dd/MM/yyyy HH:mm')}">06/12/2026 08:00</span>
+                            </div>
+                            <div class="time-row">
+                                <span class="time-label">Đóng</span>
+                                <span th:text="${#temporals.format(exam.endTime, 'dd/MM/yyyy HH:mm')}">06/12/2026 10:00</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Trạng thái" class="text-center">
+                        <span th:if="${exam.status.name() == 'UP_COMING'}" class="status-pill is-upcoming">
+                            <span class="dot" aria-hidden="true"></span>Chưa mở
+                        </span>
+                        <span th:if="${exam.status.name() == 'ON_GOING'}" class="status-pill is-on-going">
+                            <span class="dot" aria-hidden="true"></span>Đang mở
+                        </span>
+                        <span th:if="${exam.status.name() == 'ENDED'}" class="status-pill is-ended">
+                            <span class="dot" aria-hidden="true"></span>Đã kết thúc
+                        </span>
+                    </td>
+                    <td data-label="Thao tác" class="text-end cell-action">
+                        <div class="action-group">
+                            <a th:href="@{/lecturer/exams/{id}(id=${exam.examId})}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1" aria-hidden="true"></i>Chi tiết
+                            </a>
+                            <a th:href="@{/lecturer/exams/{id}/results(id=${exam.examId})}"
+                               class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-bar-chart me-1" aria-hidden="true"></i>Kết quả
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     <div class="row g-4 dashboard-section">
         <div class="col-lg-6">
             <section class="card dashboard-card">
