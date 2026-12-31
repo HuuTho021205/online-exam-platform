@@ -49,6 +49,83 @@
         </div>
     </div>
 
+    <div class="row g-3 exam-stats">
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <span class="stat-icon" aria-hidden="true"><i class="bi bi-clipboard-check"></i></span>
+                <div>
+                    <div class="stat-label">Số bài đã nộp</div>
+                    <div class="stat-value"
+                         th:text="${exam.submittedCount + ' / ' + exam.totalStudents}">0 / 0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <span class="stat-icon is-success" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
+                <div>
+                    <div class="stat-label">Điểm trung bình</div>
+                    <div class="stat-value">
+                        <span th:if="${exam.averageScore != null}"
+                              th:text="${#numbers.formatDecimal(exam.averageScore, 1, 2)}">8.50</span>
+                        <span th:if="${exam.averageScore == null}">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <span class="stat-icon is-amber" aria-hidden="true"><i class="bi bi-arrow-up-circle"></i></span>
+                <div>
+                    <div class="stat-label">Điểm cao nhất</div>
+                    <div class="stat-value">
+                        <span th:if="${exam.highestScore != null}"
+                              th:text="${#numbers.formatDecimal(exam.highestScore, 1, 2)}">10.00</span>
+                        <span th:if="${exam.highestScore == null}">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <span class="stat-icon is-neutral" aria-hidden="true"><i class="bi bi-arrow-down-circle"></i></span>
+                <div>
+                    <div class="stat-label">Điểm thấp nhất</div>
+                    <div class="stat-value">
+                        <span th:if="${exam.lowestScore != null}"
+                              th:text="${#numbers.formatDecimal(exam.lowestScore, 1, 2)}">4.00</span>
+                        <span th:if="${exam.lowestScore == null}">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card score-distribution-card">
+        <div class="exam-table-toolbar">
+            <div>
+                <h2><i class="bi bi-bar-chart me-1" aria-hidden="true"></i>Phân bố điểm</h2>
+                <p>Thống kê các bài đã nộp theo khoảng điểm.</p>
+            </div>
+            <span class="count-badge">
+                <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                <span th:text="${exam.submittedCount + ' bài đã nộp'}">0 bài đã nộp</span>
+            </span>
+        </div>
+        <div class="score-distribution-list">
+            <div class="score-distribution-row" th:each="entry : ${exam.scoreDistribution}">
+                <span class="score-distribution-label" th:text="${entry.key}">&lt; 5.0</span>
+                <div class="score-distribution-bar">
+                    <div class="score-distribution-fill"
+                         th:style="|width: ${exam.submittedCount > 0
+                             ? (entry.value * 100 / exam.submittedCount)
+                             : 0}%|"></div>
+                </div>
+                <span class="score-distribution-value" th:text="${entry.value}">0</span>
+            </div>
+        </div>
+    </div>
+
     <div class="card exam-table-card">
         <div class="exam-table-toolbar">
             <div>
@@ -57,7 +134,7 @@
             </div>
             <span class="count-badge">
                 <i class="bi bi-people" aria-hidden="true"></i>
-                Tổng <span th:text="${#lists.size(exam.students)}">0</span> sinh viên
+                Tổng <span th:text="${exam.totalStudents}">0</span> sinh viên
             </span>
         </div>
 

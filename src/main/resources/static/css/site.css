@@ -2050,6 +2050,51 @@ a:hover {
     font-variant-numeric: tabular-nums;
 }
 
+.score-distribution-card {
+    margin-bottom: 1.35rem;
+    overflow: hidden;
+}
+
+.score-distribution-list {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.score-distribution-row {
+    display: grid;
+    grid-template-columns: minmax(110px, 160px) 1fr 3rem;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.score-distribution-label {
+    color: var(--oe-ink-soft);
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.score-distribution-bar {
+    height: 0.55rem;
+    overflow: hidden;
+    background: #eef2f7;
+    border-radius: 999px;
+}
+
+.score-distribution-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--oe-primary), #6a9bff);
+    border-radius: inherit;
+}
+
+.score-distribution-value {
+    color: var(--oe-ink);
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
 
 .exam-table-card {
     overflow: hidden;
@@ -4022,6 +4067,17 @@ a:hover {
     .result-choice-tags {
         width: 100%;
         margin-left: 2.05rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .score-distribution-row {
+        grid-template-columns: 1fr 2.5rem;
+    }
+
+    .score-distribution-bar {
+        grid-column: 1 / -1;
+        grid-row: 2;
     }
 }
 

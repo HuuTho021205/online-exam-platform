@@ -18,15 +18,27 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 public class ExamResultService {
+
+    private static final BigDecimal FIVE = new BigDecimal("5.0");
+    private static final BigDecimal SIX_POINT_FIVE = new BigDecimal("6.5");
+    private static final BigDecimal EIGHT = new BigDecimal("8.0");
+
+    private static final String BUCKET_BELOW_FIVE = "< 5.0";
+    private static final String BUCKET_FIVE_TO_SIX_FIVE = "5.0 – < 6.5";
+    private static final String BUCKET_SIX_FIVE_TO_EIGHT = "6.5 – < 8.0";
+    private static final String BUCKET_EIGHT_TO_TEN = "8.0 – 10.0";
 
     private final ExamRepository examRepository;
     private final UserRepository userRepository;
@@ -69,6 +81,7 @@ public class ExamResultService {
                 : buildRows(classroomIds, examId);
 
         response.setStudents(rows);
+        fillStatistics(response, rows);
         return response;
     }
 
@@ -128,5 +141,69 @@ public class ExamResultService {
         long currentId = current.getExamAttemptId() == null ? Long.MIN_VALUE : current.getExamAttemptId();
         long candidateId = candidate.getExamAttemptId() == null ? Long.MIN_VALUE : candidate.getExamAttemptId();
         return candidateId >= currentId ? candidate : current;
+    }
+
+    private void fillStatistics(ExamResultsResponse response, List<ExamResultRowResponse> rows) {
+        response.setTotalStudents(rows.size());
+
+        List<ExamResultRowResponse> submittedRows = rows.stream()
+                .filter(row -> row.getAttemptStatus() == ExamAttemptStatus.SUBMITTED)
+                .toList();
+        response.setSubmittedCount(submittedRows.size());
+
+        Map<String, Long> distribution = new LinkedHashMap<>();
+        distribution.put(BUCKET_BELOW_FIVE, 0L);
+        distribution.put(BUCKET_FIVE_TO_SIX_FIVE, 0L);
+        distribution.put(BUCKET_SIX_FIVE_TO_EIGHT, 0L);
+        distribution.put(BUCKET_EIGHT_TO_TEN, 0L);
+
+        List<ExamResultRowResponse> scoredRows = submittedRows.stream()
+                .filter(row -> row.getScore() != null)
+                .toList();
+
+        if (scoredRows.isEmpty()) {
+            response.setAverageScore(null);
+            response.setHighestScore(null);
+            response.setLowestScore(null);
+            response.setScoreDistribution(distribution);
+            return;
+        }
+
+        BigDecimal sum = BigDecimal.ZERO;
+        BigDecimal highest = null;
+        BigDecimal lowest = null;
+
+        for (ExamResultRowResponse row : scoredRows) {
+            BigDecimal score = row.getScore();
+            sum = sum.add(score);
+
+            if (highest == null || score.compareTo(highest) > 0) {
+                highest = score;
+            }
+            if (lowest == null || score.compareTo(lowest) < 0) {
+                lowest = score;
+            }
+
+            distribution.merge(resolveBucket(score), 1L, Long::sum);
+        }
+
+        response.setAverageScore(
+                sum.divide(BigDecimal.valueOf(scoredRows.size()), 2, RoundingMode.HALF_UP));
+        response.setHighestScore(highest.setScale(2, RoundingMode.HALF_UP));
+        response.setLowestScore(lowest.setScale(2, RoundingMode.HALF_UP));
+        response.setScoreDistribution(distribution);
+    }
+
+    private String resolveBucket(BigDecimal score) {
+        if (score.compareTo(FIVE) < 0) {
+            return BUCKET_BELOW_FIVE;
+        }
+        if (score.compareTo(SIX_POINT_FIVE) < 0) {
+            return BUCKET_FIVE_TO_SIX_FIVE;
+        }
+        if (score.compareTo(EIGHT) < 0) {
+            return BUCKET_SIX_FIVE_TO_EIGHT;
+        }
+        return BUCKET_EIGHT_TO_TEN;
     }
 }

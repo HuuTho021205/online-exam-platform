@@ -4,8 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @NoArgsConstructor
@@ -22,4 +24,12 @@ public class ExamResultsResponse {
 
     // Bảng sinh viên
     private List<ExamResultRowResponse> students;
+
+    // Thống kê
+    private int totalStudents;
+    private int submittedCount;
+    private BigDecimal averageScore;
+    private BigDecimal highestScore;
+    private BigDecimal lowestScore;
+    private Map<String, Long> scoreDistribution;
 }
