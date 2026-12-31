@@ -80,4 +80,27 @@ public interface ExamAttemptRepository extends JpaRepository<ExamAttempt, Long> 
             @Param("studentId") Long studentId,
             @Param("status") ExamAttemptStatus status
     );
+
+    @Query("""
+    SELECT ea
+    FROM ExamAttempt ea
+    JOIN FETCH ea.student
+    WHERE ea.exam.examId = :examId
+""")
+    List<ExamAttempt> findByExamIdWithStudent(@Param("examId") Long examId);
+
+    @Query("""
+    SELECT ea
+    FROM ExamAttempt ea
+    JOIN FETCH ea.student
+    WHERE ea.exam.examId = :examId
+      AND ea.status = :status
+      AND ea.deadlineAt <= :now
+    ORDER BY ea.examAttemptId ASC
+""")
+    List<ExamAttempt> findExpiredByExamId(
+            @Param("examId") Long examId,
+            @Param("status") ExamAttemptStatus status,
+            @Param("now") LocalDateTime now
+    );
 }

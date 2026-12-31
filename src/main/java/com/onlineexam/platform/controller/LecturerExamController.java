@@ -4,9 +4,11 @@ import com.onlineexam.platform.config.AppConstant;
 import com.onlineexam.platform.dto.ExamDetailResponse;
 import com.onlineexam.platform.dto.ExamRequest;
 import com.onlineexam.platform.dto.ExamResponse;
+import com.onlineexam.platform.dto.ExamResultsResponse;
 import com.onlineexam.platform.exception.BusinessRuleException;
 import com.onlineexam.platform.security.CustomUserDetails;
 import com.onlineexam.platform.service.ClassroomService;
+import com.onlineexam.platform.service.ExamResultService;
 import com.onlineexam.platform.service.ExamService;
 import com.onlineexam.platform.service.SubjectService;
 import jakarta.validation.Valid;
@@ -31,10 +33,12 @@ public class LecturerExamController {
     private final ExamService examService;
     private final SubjectService subjectService;
     private final ClassroomService classroomService;
+    private final ExamResultService examResultService;
 
     private static final String LIST_VIEW = "lecturer/exams/list";
     private static final String FORM_VIEW = "lecturer/exams/form";
     private static final String DETAIL_VIEW = "lecturer/exams/detail";
+    private static final String RESULTS_VIEW = "lecturer/exams/results";
     private static final String LIST_REDIRECT = "redirect:/lecturer/exams";
 
     @GetMapping
@@ -58,6 +62,15 @@ public class LecturerExamController {
         ExamDetailResponse exam = examService.getExamDetailById(id, currentUser.getId());
         model.addAttribute("exam", exam);
         return DETAIL_VIEW;
+    }
+
+    @GetMapping("/{id}/results")
+    public String results(@PathVariable Long id,
+                          @AuthenticationPrincipal CustomUserDetails currentUser,
+                          Model model) {
+        ExamResultsResponse result = examResultService.getExamResults(id, currentUser.getId());
+        model.addAttribute("exam", result);
+        return RESULTS_VIEW;
     }
 
     @GetMapping("/new")

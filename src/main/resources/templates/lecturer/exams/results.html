@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(title=${exam.examName + ' - Kết quả'}, content=~{:: #exam-results})}">
+<head>
+    <title>Kết quả kỳ thi</title>
+</head>
+<body>
+<div id="exam-results">
+    <div class="exam-hero-head">
+        <div>
+            <span class="page-kicker">
+                <i class="bi bi-bar-chart-line" aria-hidden="true"></i>Kết quả kỳ thi
+            </span>
+            <h1 class="exam-title" th:text="${exam.examName}">Tên kỳ thi</h1>
+            <div class="exam-hero-meta">
+                <span th:if="${exam.status.name() == 'UP_COMING'}" class="status-pill is-upcoming">
+                    <span class="dot" aria-hidden="true"></span>Chưa mở
+                </span>
+                <span th:if="${exam.status.name() == 'ON_GOING'}" class="status-pill is-on-going">
+                    <span class="dot" aria-hidden="true"></span>Đang mở
+                </span>
+                <span th:if="${exam.status.name() == 'ENDED'}" class="status-pill is-ended">
+                    <span class="dot" aria-hidden="true"></span>Đã kết thúc
+                </span>
+                <span class="soft-chip is-primary">
+                    <i class="bi bi-book" aria-hidden="true"></i>
+                    <span th:text="${exam.subjectName}">Lập trình Java</span>
+                </span>
+                <span class="class-chip-list" th:if="${!#lists.isEmpty(exam.classroomNames)}">
+                    <span th:each="cls : ${exam.classroomNames}"
+                          class="class-chip is-primary"
+                          th:text="${cls}">CNTT-K46A</span>
+                </span>
+            </div>
+            <p class="page-description mb-0 mt-2">
+                <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>
+                <span th:text="${#temporals.format(exam.startTime, 'dd/MM/yyyy HH:mm')}">06/12/2026 08:00</span>
+                <span class="mx-1">–</span>
+                <span th:text="${#temporals.format(exam.endTime, 'dd/MM/yyyy HH:mm')}">06/12/2026 10:00</span>
+            </p>
+        </div>
+        <div class="action-group">
+            <a th:href="@{/lecturer/exams/{id}(id=${exam.examId})}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Chi tiết kỳ thi
+            </a>
+            <a th:href="@{/lecturer/exams}" class="btn btn-outline-secondary">
+                <i class="bi bi-journal-text me-1" aria-hidden="true"></i>Danh sách kỳ thi
+            </a>
+        </div>
+    </div>
+
+    <div class="card exam-table-card">
+        <div class="exam-table-toolbar">
+            <div>
+                <h2><i class="bi bi-people me-1" aria-hidden="true"></i>Danh sách sinh viên</h2>
+                <p>Bao gồm sinh viên của các lớp được giao, kể cả sinh viên chưa làm bài.</p>
+            </div>
+            <span class="count-badge">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                Tổng <span th:text="${#lists.size(exam.students)}">0</span> sinh viên
+            </span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(exam.students)}" class="p-3">
+            <div class="empty-state">
+                <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                <h2 class="empty-state-title">Kỳ thi chưa có sinh viên nào</h2>
+                <p>Chưa có sinh viên thuộc các lớp được giao cho kỳ thi này.</p>
+            </div>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(exam.students)}" class="table-responsive exam-table-responsive">
+            <table class="table table-hover align-middle mb-0 exam-table table-card-responsive">
+                <thead>
+                <tr>
+                    <th scope="col" style="width: 58px;">STT</th>
+                    <th scope="col">Họ và tên</th>
+                    <th scope="col">Lớp</th>
+                    <th scope="col" class="text-center" style="width: 140px;">Trạng thái</th>
+                    <th scope="col" class="text-center" style="width: 110px;">Điểm</th>
+                    <th scope="col" class="text-center" style="width: 170px;">Giờ nộp</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item, iterStat : ${exam.students}">
+                    <td data-label="STT">
+                        <span class="exam-index" th:text="${iterStat.count}">1</span>
+                    </td>
+                    <td data-label="Họ và tên">
+                        <span class="exam-name" th:text="${item.fullName}">Nguyễn Văn A</span>
+                    </td>
+                    <td data-label="Lớp">
+                        <span class="exam-subject">
+                            <i class="bi bi-people" aria-hidden="true"></i>
+                            <span th:text="${item.className != null ? item.className : '--'}">CNTT-K46A</span>
+                        </span>
+                    </td>
+                    <td data-label="Trạng thái" class="text-center">
+                        <span th:if="${item.attemptStatus == null}" class="status-pill is-todo">
+                            <span class="dot" aria-hidden="true"></span>Chưa thi
+                        </span>
+                        <span th:if="${item.attemptStatus != null and item.attemptStatus.name() == 'IN_PROGRESS'}"
+                              class="status-pill is-doing">
+                            <span class="dot" aria-hidden="true"></span>Đang làm
+                        </span>
+                        <span th:if="${item.attemptStatus != null and item.attemptStatus.name() == 'SUBMITTED'}"
+                              class="status-pill is-done">
+                            <span class="dot" aria-hidden="true"></span>Đã nộp
+                        </span>
+                    </td>
+                    <td data-label="Điểm" class="text-center">
+                        <span th:if="${item.score != null}"
+                              class="result-history-score"
+                              th:text="${#numbers.formatDecimal(item.score, 1, 2)}">8.50</span>
+                        <span th:if="${item.score == null}">--</span>
+                    </td>
+                    <td data-label="Giờ nộp" class="text-center">
+                        <span th:if="${item.submittedAt != null}"
+                              class="result-history-time"
+                              th:text="${#temporals.format(item.submittedAt, 'HH:mm dd/MM/yyyy')}">
+                            09:00 15/01/2026
+                        </span>
+                        <span th:if="${item.submittedAt == null}">--</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
