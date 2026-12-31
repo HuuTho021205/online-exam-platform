@@ -176,6 +176,37 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
 
     @Override
     @Transactional
+    public List<StudentResultHistoryItemResponse> getResultHistory(Long studentId) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        List<Long> expiredAttemptIds = examAttemptRepository.findExpiredAttemptIds(
+                studentId, ExamAttemptStatus.IN_PROGRESS, now);
+        for (Long attemptId : expiredAttemptIds) {
+            examAttemptFinalizer.finalizeAttempt(attemptId, studentId);
+        }
+        return examAttemptRepository.findSubmittedAttemptsByStudent(studentId, ExamAttemptStatus.SUBMITTED)
+                .stream()
+                .map(attempt -> toResultHistoryItem(attempt, now))
+                .toList();
+    }
+
+    private StudentResultHistoryItemResponse toResultHistoryItem(ExamAttempt attempt, LocalDateTime now) {
+        Exam exam = attempt.getExam();
+        LocalDateTime examEndTime = exam != null ? exam.getEndTime() : null;
+        boolean resultAvailable = examEndTime != null && !now.isBefore(examEndTime);
+        return new StudentResultHistoryItemResponse(
+                attempt.getExamAttemptId(),
+                exam != null ? exam.getExamId() : null,
+                exam != null ? exam.getExamName() : null,
+                exam != null && exam.getSubject() != null ? exam.getSubject().getSubjectName() : null,
+                attempt.getScore(),
+                attempt.getSubmittedAt(),
+                examEndTime,
+                resultAvailable
+        );
+    }
+
+    @Override
+    @Transactional
     public AttemptResultResponse getAttemptResult(Long attemptId, Long studentId) {
         ExamAttempt examAttempt = examAttemptRepository.findByExamAttemptIdAndStudent_UserId(attemptId, studentId)
                 .orElseThrow(() -> new ResourceNotFoundException("ExamAttempt", "examAttemptId", attemptId));
@@ -184,10 +215,11 @@ public class ExamAttemptServiceImpl implements ExamAttemptService {
         if (status != ExamAttemptStatus.SUBMITTED) {
             throw new BusinessRuleException("Attempt is not submitted yet", "Lượt làm bài chưa được nộp");
         }
-        if (examAttempt.getDeadlineAt() != null && now.isBefore(examAttempt.getDeadlineAt())) {
+        LocalDateTime examEndTime = examAttempt.getExam().getEndTime();
+        if (examEndTime != null && now.isBefore(examEndTime)) {
             throw new BusinessRuleException(
-                    "Attempt result is not available before deadline",
-                    "Kết quả chỉ được xem sau khi hết thời gian làm bài");
+                    "Attempt result is not available before exam ends",
+                    "Kết quả chỉ được xem sau khi kỳ thi kết thúc");
         }
 
         List<ExamQuestion> examQuestions = examQuestionRepository

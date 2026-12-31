@@ -2,6 +2,8 @@ package com.onlineexam.platform.service;
 
 import com.onlineexam.platform.dto.*;
 
+import java.util.List;
+
 public interface ExamAttemptService {
     Long startOrResumeAttempt(Long examId, Long studentId);
     ExamAttemptResponse getExamAttempt(Long examAttemptId, Long studentId);
@@ -10,4 +12,5 @@ public interface ExamAttemptService {
     AttemptSubmitResponse submitAttempt(Long attemptId, Long studentId);
     AttemptResultResponse getAttemptResult(Long attemptId, Long studentId);
     AttemptSubmitResponse getSubmittedAttempt(Long attemptId, Long studentId);
+    List<StudentResultHistoryItemResponse> getResultHistory(Long studentId);
 }
